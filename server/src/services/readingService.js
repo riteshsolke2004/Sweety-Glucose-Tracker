@@ -1,6 +1,8 @@
 import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
 import {
+  DEFAULT_PAGE,
+  DEFAULT_PAGE_LIMIT,
   MAX_READINGS_PER_DAY,
   SLOT_LABELS,
   SLOT_ORDER,
@@ -103,19 +105,40 @@ export const createReading = async (userId, { date, slot, value }) => {
   }
 };
 
-export const getReadings = async (userId, { date } = {}) => {
+export const getReadings = async (
+  userId,
+  { date, page = DEFAULT_PAGE, limit = DEFAULT_PAGE_LIMIT } = {}
+) => {
   const where = {
     userId,
     ...(date ? { date: toDbDate(date) } : {}),
   };
 
-  const rows = await prisma.reading.findMany({
-    where,
-    select: READING_SELECT,
-    orderBy: [{ date: 'desc' }, { createdAt: 'asc' }],
-  });
+  const skip = (page - 1) * limit;
 
-  return sortReadings(rows.map(formatReading));
+  // Enum values in PostgreSQL sort by declaration order (MORNING_FASTING -> AFTER_DINNER),
+  // so date DESC + slot ASC + id ASC produces stable, deterministic pagination in SQL.
+  const [totalReadings, rows] = await Promise.all([
+    prisma.reading.count({ where }),
+    prisma.reading.findMany({
+      where,
+      select: READING_SELECT,
+      orderBy: [{ date: 'desc' }, { slot: 'asc' }, { id: 'asc' }],
+      skip,
+      take: limit,
+    }),
+  ]);
+
+  const totalPages = totalReadings === 0 ? 0 : Math.ceil(totalReadings / limit);
+
+  return {
+    readings: sortReadings(rows.map(formatReading)),
+    currentPage: page,
+    totalPages,
+    totalReadings,
+    hasNextPage: totalPages > 0 && page < totalPages,
+    hasPreviousPage: page > 1 && totalReadings > 0,
+  };
 };
 
 export const getReadingById = async (userId, readingId) => {

@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import {
+  DEFAULT_PAGE,
+  DEFAULT_PAGE_LIMIT,
   GLUCOSE_MAX_VALUE,
   GLUCOSE_MIN_VALUE,
+  MAX_PAGE_LIMIT,
   TIME_SLOTS,
 } from '../utils/constants.js';
 import { isFutureDate, isValidCalendarDate } from '../utils/dateUtils.js';
@@ -58,6 +61,23 @@ export const readingIdParamSchema = z.object({
   id: z.uuid({ error: 'Invalid reading ID.' }),
 });
 
+const positiveIntegerParam = (label, { min = 1, max = null } = {}) =>
+  z.preprocess(
+    (value) => (value === undefined ? undefined : value),
+    z
+      .string({ error: `${label} must be a whole number.` })
+      .trim()
+      .regex(/^\d+$/, { error: `${label} must be a positive whole number.` })
+      .transform((value) => Number.parseInt(value, 10))
+      .refine((value) => value >= min, {
+        error: `${label} must be at least ${min}.`,
+      })
+      .refine((value) => (max === null ? true : value <= max), {
+        error: `${label} must be at most ${max}.`,
+      })
+      .optional()
+  );
+
 export const readingQuerySchema = z.object({
   date: z
     .string()
@@ -66,4 +86,10 @@ export const readingQuerySchema = z.object({
       error: 'Please enter a valid calendar date in YYYY-MM-DD format.',
     })
     .optional(),
+  page: positiveIntegerParam('Page', { min: 1 }).transform(
+    (value) => value ?? DEFAULT_PAGE
+  ),
+  limit: positiveIntegerParam('Limit', { min: 1, max: MAX_PAGE_LIMIT }).transform(
+    (value) => value ?? DEFAULT_PAGE_LIMIT
+  ),
 });

@@ -9,14 +9,14 @@
 | **Module 3** | Backend Core & Authentication API | Completed | Auth endpoints, Zod v4 validation (72-byte bcrypt limit), HTTP-only cookie JWT, token revocation on logout, centralized error handler, 16/16 Jest + Supertest tests passing (mocked Prisma while local DB is stopped) |
 | **Module 4** | Backend Readings CRUD API | Completed | Protected CRUD endpoints, exact business validation messages, real calendar/future-date checks, `$transaction` + `P2002` concurrency protection, strict user isolation, date desc + slot-order sorting, 33/33 total tests passing (mocked Prisma while local DB is stopped) |
 | **Module 5** | Backend Reports API | Completed | Daily, month-to-date, and previous-month endpoints with Prisma aggregation, 1-decimal rounding, Jan→Dec & leap-year handling, empty-state safety, 45/45 total Jest + Supertest tests passing |
-| **Module 6** | Backend Automated Testing (Isolated PostgreSQL) | In Progress | Isolated `sweety_test_db` setup script, safety guard, `.env.test` (gitignored), and real DB-backed Jest + Supertest integration suites ready; awaiting `postgresql-x64-17` service start to run `test:setup` and `test` |
+| **Module 6** | Backend Automated Testing (Isolated PostgreSQL) | Completed | `sweety_test_db` created & migrated, `readings_value_range_check` verified, **42/42** real PostgreSQL Jest + Supertest integration tests passing |
 | **Module 7** | Frontend Design System & Layout | Completed | Design tokens (`Plus Jakarta Sans`), 13 reusable UI components, `DashboardLayout`, `Navbar`, `ProtectedRoute`, React Router & placeholders; Vite build passed |
 | **Module 8** | Authentication Frontend | Completed | Split-screen `AuthLayout` (SVG illustration), `LoginPage`, `RegisterPage`, `authService`, `AuthContext`, `useAuth`, `ProtectedRoute`, `PublicOnlyRoute`, Axios 401 handler; Vite build passed, zero `localStorage` usage |
 | **Module 9** | Glucose Overview Dashboard | Completed | Live report controls, 4 stat cards (purple Average, coral Highest, green Lowest, blue Readings), trend placeholder, daily slot CRUD cards, `ReadingModal`, `readingService`, `reportService`; Vite build passed |
-| **Module 10** | Frontend Logbook / Readings Page | Pending | Full readings history table, filtering, add/edit/delete |
-| **Module 11 (Optional)** | Interactive Charts (Recharts) | Pending | Replace trend placeholder with Recharts chart |
-| **Module 12 (Optional)** | Pagination & Frontend Testing | Pending | Server-side pagination & Vitest + RTL |
-| **Module 13 (Optional)** | Docker Compose & Final Docs | Pending | Containerized dev setup & final README polish |
+| **Module 10** | Reading Management Frontend | Completed | Reusable `ReadingForm` modal (auto open slot, occupied-slot lookup, double-submit guard, edit/create validation), live `ReadingsPage` (Logbook), delete `ConfirmDialog`, Dashboard integration; Vite build passed |
+| **Module 11** | Reading History & Pagination | Completed | Server-side SQL pagination (`page`, `limit`, max `100`, stable enum sorting), paginated Logbook UI with auto step-back on last-item delete, 42/42 DB tests passing, Vite build passed |
+| **Module 12 (Optional)** | Interactive Charts (Recharts) | Pending | Replace trend placeholder with Recharts chart |
+| **Module 13 (Optional)** | Frontend Testing & Docker Compose | Pending | Vitest + RTL, Docker Compose & final README polish |
 
 ## Module 1 Checklist
 
@@ -82,7 +82,7 @@
 - [x] Add `setupEnv.js` & `testDb.js` safety guards refusing to run against non-test databases
 - [x] Update Jest config (`setupFiles`, `--runInBand`) and `npm test` / `test:setup` / `test:watch` scripts
 - [x] Rewrite `auth.test.js`, `readings.test.js`, and `reports.test.js` as real PostgreSQL integration tests (incl. DB `CHECK 40..600` test & real `Promise.all` concurrent duplicate test)
-- [ ] Start `postgresql-x64-17`, run `npm.cmd run test:setup`, and run `npm.cmd test` against `sweety_test_db`
+- [x] Start `postgresql-x64-17`, run `npm.cmd run test:setup`, and run `npm.cmd test` against `sweety_test_db` (**42/42 passed**)
 
 ## Module 7 Checklist
 
@@ -116,6 +116,28 @@
 - [x] Verify Vite production build (`dist/assets/index-DEtzUHDX.js`, `dist/assets/index-DYT_2LBW.css`)
 - [ ] Run manual check in browser with running PostgreSQL 17 and backend server
 - [x] Add Light / Dark theme toggle (`ThemeContext`, `useTheme`, `ThemeToggle`, `:root.dark` tokens, FOUC prevention, Navbar & AuthLayout integration, themed toasts)
+
+## Module 10 Checklist
+
+- [x] Build reusable `ReadingForm` modal (`Date`, `Time slot`, `Glucose value (mg/dl)`, `Cancel`, `Save reading`)
+- [x] Default to selected dashboard date, query occupied slots per chosen date, and auto-select an available slot
+- [x] Show all 4 slots (marking already-logged ones), show full-day notice when 4/4 logged, disable future dates
+- [x] Validate required integer `40–600`, display backend field & `409` conflict messages clearly
+- [x] Prevent duplicate submissions via `submittingRef` + disabled loading button state
+- [x] Reuse `ReadingForm` for edit mode (prepopulated, allows changing date/slot/value)
+- [x] Upgrade `ReadingsPage` (Logbook) with live PostgreSQL list, date filter, desktop table + mobile rows, empty/loading/error states, and delete `ConfirmDialog`
+- [x] Wire `ReadingForm` into `DashboardPage` so every add/edit/delete refreshes stats, reports, and reading lists
+- [x] Verify Vite production build (`dist/assets/index-g7LQl5Ai.js`, `dist/assets/index-CbJbd85p.css`)
+- [ ] Verify live CRUD persistence in browser with running PostgreSQL 17 and backend server
+
+## Module 11 Checklist
+
+- [x] Extend `GET /api/readings` with validated `page` (default `1`) and `limit` (default `20`, max `100`) and optional `date`
+- [x] Implement SQL-level stable pagination sorting (`date DESC`, `slot ASC`, `id ASC`) and return `readings`, `currentPage`, `totalPages`, `totalReadings`, `hasNextPage`, `hasPreviousPage`
+- [x] Upgrade `ReadingsPage` (Logbook) with responsive table/rows, date filter, Clear filter, Previous/Next controls, `"Page X of Y"`, `"Showing A–B of N"`, loading/empty states
+- [x] Auto-step back to previous page after deleting the last entry on a page > 1
+- [x] Add 4 backend pagination integration tests covering default limit 20, empty metadata, validation/max 100, and delete metadata update (**42/42 total passing on `sweety_test_db`**)
+- [x] Verify Vite production build (`dist/assets/index-6SW9KqH4.js`, `dist/assets/index-tsZjOhe9.css`)
 
 ## Notes / Known Local Environment Issues
 

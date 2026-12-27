@@ -32,3 +32,7 @@ export const SLOT_ORDER = {
 export const GLUCOSE_MIN_VALUE = 40;
 export const GLUCOSE_MAX_VALUE = 600;
 export const MAX_READINGS_PER_DAY = 4;
+
+export const DEFAULT_PAGE = 1;
+export const DEFAULT_PAGE_LIMIT = 20;
+export const MAX_PAGE_LIMIT = 100;

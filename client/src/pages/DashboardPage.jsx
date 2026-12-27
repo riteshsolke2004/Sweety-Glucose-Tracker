@@ -26,7 +26,7 @@ import {
   EmptyState,
   ErrorMessage,
   Loader,
-  ReadingModal,
+  ReadingForm,
   StatCard,
 } from '../components/index.js';
 import { useAuth } from '../hooks/useAuth.js';
@@ -96,7 +96,7 @@ function DashboardPage() {
   // Modal & delete dialog states
   const [modalOpen, setModalOpen] = useState(false);
   const [editingReading, setEditingReading] = useState(null);
-  const [prefillSlot, setPrefillSlot] = useState('MORNING_FASTING');
+  const [prefillSlot, setPrefillSlot] = useState('');
   const [readingToDelete, setReadingToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -183,14 +183,9 @@ function DashboardPage() {
     });
   };
 
-  const openAddModal = (slot = null) => {
+  const openAddModal = (slot = '') => {
     setEditingReading(null);
-    if (slot) {
-      setPrefillSlot(slot);
-    } else {
-      const nextEmpty = DAILY_SLOTS.find((s) => !readingsBySlot.has(s.key));
-      setPrefillSlot(nextEmpty ? nextEmpty.key : 'MORNING_FASTING');
-    }
+    setPrefillSlot(slot);
     setModalOpen(true);
   };
 
@@ -528,8 +523,8 @@ function DashboardPage() {
         </Card>
       </div>
 
-      {/* Add / Edit Reading Modal */}
-      <ReadingModal
+      {/* Add / Edit Reading Form Modal */}
+      <ReadingForm
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         onSaved={loadDashboardData}

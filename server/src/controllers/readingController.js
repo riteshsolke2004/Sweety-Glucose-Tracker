@@ -18,11 +18,11 @@ export const addReading = asyncHandler(async (req, res) => {
 });
 
 export const listReadings = asyncHandler(async (req, res) => {
-  const readings = await getReadings(req.user.id, req.query);
+  const result = await getReadings(req.user.id, req.query);
 
   res.status(200).json({
     success: true,
-    data: { readings },
+    data: result,
   });
 });
 

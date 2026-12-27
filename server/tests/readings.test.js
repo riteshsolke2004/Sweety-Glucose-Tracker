@@ -249,6 +249,131 @@ describe('Blood Glucose Readings Integration Tests (/api/readings)', () => {
         .set('Cookie', userA.cookie);
       expect(filtered.status).toBe(200);
       expect(filtered.body.data.readings).toHaveLength(3);
+      expect(filtered.body.data).toMatchObject({
+        currentPage: 1,
+        totalPages: 1,
+        totalReadings: 3,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      });
+    });
+
+    it('supports server-side pagination with default limit 20 and stable ordering', async () => {
+      // Seed 25 readings across 7 days (4 slots/day for 6 days + 1 on 7th day)
+      const slots = [
+        'MORNING_FASTING',
+        'AFTER_BREAKFAST',
+        'AFTER_LUNCH',
+        'AFTER_DINNER',
+      ];
+      const records = [];
+      for (let day = 1; day <= 7; day += 1) {
+        const dStr = `2026-09-${String(day).padStart(2, '0')}`;
+        const slotCount = day === 7 ? 1 : 4;
+        for (let s = 0; s < slotCount; s += 1) {
+          records.push({
+            userId: userA.user.id,
+            date: toDbDate(dStr),
+            slot: slots[s],
+            value: 100 + day + s,
+          });
+        }
+      }
+      await prisma.reading.createMany({ data: records });
+
+      const page1 = await request(app)
+        .get('/api/readings?page=1')
+        .set('Cookie', userA.cookie);
+      expect(page1.status).toBe(200);
+      expect(page1.body.data.readings).toHaveLength(20);
+      expect(page1.body.data).toMatchObject({
+        currentPage: 1,
+        totalPages: 2,
+        totalReadings: 25,
+        hasNextPage: true,
+        hasPreviousPage: false,
+      });
+
+      const page2 = await request(app)
+        .get('/api/readings?page=2&limit=20')
+        .set('Cookie', userA.cookie);
+      expect(page2.status).toBe(200);
+      expect(page2.body.data.readings).toHaveLength(5);
+      expect(page2.body.data).toMatchObject({
+        currentPage: 2,
+        totalPages: 2,
+        totalReadings: 25,
+        hasNextPage: false,
+        hasPreviousPage: true,
+      });
+
+      const page1Ids = new Set(page1.body.data.readings.map((r) => r.id));
+      for (const r of page2.body.data.readings) {
+        expect(page1Ids.has(r.id)).toBe(false);
+      }
+    });
+
+    it('returns empty pagination metadata when no readings exist', async () => {
+      const res = await request(app)
+        .get('/api/readings?page=1&limit=20')
+        .set('Cookie', userA.cookie);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual({
+        readings: [],
+        currentPage: 1,
+        totalPages: 0,
+        totalReadings: 0,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      });
+    });
+
+    it('validates pagination query params and enforces maximum limit of 100', async () => {
+      for (const badQuery of [
+        '?page=0',
+        '?page=-1',
+        '?page=1.5',
+        '?page=abc',
+        '?limit=0',
+        '?limit=101',
+        '?limit=abc',
+      ]) {
+        const res = await request(app)
+          .get(`/api/readings${badQuery}`)
+          .set('Cookie', userA.cookie);
+        expect(res.status).toBe(400);
+        expect(res.body.success).toBe(false);
+      }
+
+      const maxAllowed = await request(app)
+        .get('/api/readings?page=1&limit=100')
+        .set('Cookie', userA.cookie);
+      expect(maxAllowed.status).toBe(200);
+    });
+
+    it('updates pagination metadata after deleting the last entry on a page', async () => {
+      // Seed 3 readings with limit=2 -> page 1 has 2, page 2 has 1
+      await request(app).post('/api/readings').set('Cookie', userA.cookie).send({ date: date1, slot: 'MORNING_FASTING', value: 95 });
+      await request(app).post('/api/readings').set('Cookie', userA.cookie).send({ date: date1, slot: 'AFTER_LUNCH', value: 140 });
+      const last = await request(app).post('/api/readings').set('Cookie', userA.cookie).send({ date: date2, slot: 'AFTER_DINNER', value: 130 });
+
+      const del = await request(app)
+        .delete(`/api/readings/${last.body.data.reading.id}`)
+        .set('Cookie', userA.cookie);
+      expect(del.status).toBe(200);
+
+      const page1After = await request(app)
+        .get('/api/readings?page=1&limit=2')
+        .set('Cookie', userA.cookie);
+      expect(page1After.status).toBe(200);
+      expect(page1After.body.data).toMatchObject({
+        currentPage: 1,
+        totalPages: 1,
+        totalReadings: 2,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      });
     });
 
     it('edits a reading in place and enforces validation and slot uniqueness', async () => {
