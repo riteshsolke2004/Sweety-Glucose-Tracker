@@ -10,7 +10,7 @@
 | **Module 4** | Backend Readings CRUD API | Completed | Protected CRUD endpoints, exact business validation messages, real calendar/future-date checks, `$transaction` + `P2002` concurrency protection, strict user isolation, date desc + slot-order sorting, 33/33 total tests passing (mocked Prisma while local DB is stopped) |
 | **Module 5** | Backend Reports API | Completed | Daily, month-to-date, and previous-month endpoints with Prisma aggregation, 1-decimal rounding, Jan→Dec & leap-year handling, empty-state safety, 45/45 total Jest + Supertest tests passing |
 | **Module 6** | Backend Automated Testing (Isolated PostgreSQL) | In Progress | Isolated `sweety_test_db` setup script, safety guard, `.env.test` (gitignored), and real DB-backed Jest + Supertest integration suites ready; awaiting `postgresql-x64-17` service start to run `test:setup` and `test` |
-| **Module 7** | Frontend Layout, Theme & Auth Integration | Pending | Design system, AuthContext, Login/Register, protected routes |
+| **Module 7** | Frontend Design System & Layout | Completed | Design tokens (`Plus Jakarta Sans`), 13 reusable UI components, `DashboardLayout`, `Navbar`, `ProtectedRoute`, React Router & placeholders; Vite build passed |
 | **Module 8** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
 | **Module 9** | Frontend Reports & Dashboard Integration | Pending | Live dashboard & report views with empty states |
 | **Module 10 (Optional)** | Pagination & Interactive Charts | Pending | Server-side pagination & Recharts |
@@ -82,6 +82,15 @@
 - [x] Update Jest config (`setupFiles`, `--runInBand`) and `npm test` / `test:setup` / `test:watch` scripts
 - [x] Rewrite `auth.test.js`, `readings.test.js`, and `reports.test.js` as real PostgreSQL integration tests (incl. DB `CHECK 40..600` test & real `Promise.all` concurrent duplicate test)
 - [ ] Start `postgresql-x64-17`, run `npm.cmd run test:setup`, and run `npm.cmd test` against `sweety_test_db`
+
+## Module 7 Checklist
+
+- [x] Configure Sweety healthcare design tokens (`#7047EB`, `#5735C9`, `#F7F8FC`, `#FFFFFF`, `#202138`, `#74788D`, `#E8EAF2`, `#16A394`, `#DC5261`) and `Plus Jakarta Sans` typography
+- [x] Create reusable components: `Button`, `Input`, `Select`, `DatePicker`, `Card`, `Modal`, `ConfirmDialog`, `Loader`, `EmptyState`, `ErrorMessage`, `StatCard`, `Navbar`, `ProtectedRoute`
+- [x] Create responsive `DashboardLayout` with skip-to-content accessibility link and responsive mobile menu
+- [x] Configure React Router routes (`/login`, `/register`, `/dashboard`, `/readings`, `/`, `*`) with temporary placeholder pages
+- [x] Configure `react-hot-toast` matching Sweety design tokens
+- [x] Confirm clean Vite production build (`dist/assets/index-ZlqPY8h9.css`, `dist/assets/index-dBwvRMCk.js`)
 
 ## Notes / Known Local Environment Issues
 

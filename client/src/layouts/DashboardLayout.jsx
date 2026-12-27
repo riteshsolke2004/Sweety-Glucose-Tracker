@@ -1,0 +1,55 @@
+import { Navbar } from '../components/index.js';
+
+function DashboardLayout({
+  title = '',
+  subtitle = '',
+  actions = null,
+  user = null,
+  onLogout = null,
+  isLoggingOut = false,
+  children,
+}) {
+  return (
+    <div className="min-h-screen bg-app-bg flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-brand focus:text-white focus:text-sm focus:font-medium"
+      >
+        Skip to main content
+      </a>
+
+      <Navbar
+        user={user}
+        onLogout={onLogout}
+        isLoggingOut={isLoggingOut}
+      />
+
+      <main
+        id="main-content"
+        className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"
+      >
+        {(title || subtitle || actions) && (
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div className="min-w-0">
+              {title && (
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+                  {title}
+                </h1>
+              )}
+              {subtitle && (
+                <p className="mt-1 text-sm sm:text-base text-muted">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+            {actions && <div className="shrink-0 flex items-center gap-2.5">{actions}</div>}
+          </div>
+        )}
+
+        <div className="space-y-6">{children}</div>
+      </main>
+    </div>
+  );
+}
+
+export default DashboardLayout;
