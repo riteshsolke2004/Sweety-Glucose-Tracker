@@ -6,7 +6,7 @@
 |---|---|---|---|
 | **Module 1** | Project Initialization (Git, React + Vite, Tailwind, Express ESM, CORS, Proxy, Health API, Welcome UI) | Completed | Verified build, CORS, `/api/health`, and Vite proxy |
 | **Module 2** | Database Schema, Prisma Setup & Seed | In Progress | Schema, client, migration SQL (`CHECK 40–600`), and `db:check` ready; awaiting local PostgreSQL 17 start & `DATABASE_URL` to run migration and verify live DB |
-| **Module 3** | Backend Core & Authentication API | Pending | Register, login, logout, me, bcrypt, JWT HTTP-only cookies, tests |
+| **Module 3** | Backend Core & Authentication API | Completed | Auth endpoints, Zod v4 validation (72-byte bcrypt limit), HTTP-only cookie JWT, token revocation on logout, centralized error handler, 16/16 Jest + Supertest tests passing (mocked Prisma while local DB is stopped) |
 | **Module 4** | Backend Readings CRUD API | Pending | Validation rules, ownership isolation, Jest + Supertest tests |
 | **Module 5** | Backend Reports API | Pending | Daily, month-to-date, previous calendar month reports + tests |
 | **Module 6** | Frontend Layout, Theme & Auth Integration | Pending | Design system, AuthContext, Login/Register, protected routes |
@@ -40,6 +40,17 @@
 - [x] Remove unintended `sweety-glucose-tracker: file:..` self-reference from `server/package.json` and `client/package.json`
 - [ ] Start local `postgresql-x64-17` service, create `sweety_db`, set `DATABASE_URL` in `server/.env`
 - [ ] Run `npm.cmd run prisma:deploy` and `npm.cmd run db:check` to apply migration and verify live connectivity
+
+## Module 3 Checklist
+
+- [x] Install `bcrypt`, `jsonwebtoken`, `zod` (v4), `jest`, and `supertest`
+- [x] Add `AppError`, `asyncHandler`, `constants`, `tokenBlacklist`, and `jwt` utilities
+- [x] Add `validateMiddleware` (Zod), `authMiddleware` (HTTP-only cookie JWT + revocation + user check), and centralized `errorMiddleware`
+- [x] Implement `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/me`
+- [x] Normalize emails, require ≥8 char password, and enforce bcrypt 72-byte UTF-8 limit
+- [x] Implement reliable logout with cookie clearing + server-side `jti` token revocation
+- [x] Configure `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_COOKIE_NAME`, `COOKIE_SAME_SITE`, `BCRYPT_SALT_ROUNDS` via env vars & `.env.example`
+- [x] Add and pass 16 Jest + Supertest tests covering register, duplicate, password limits, login, invalid credentials, protected `/me`, expired/tampered tokens, deleted user, logout invalidation, and malformed JSON
 
 ## Notes / Known Local Environment Issues
 

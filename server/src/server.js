@@ -1,6 +1,12 @@
 import app from './app.js';
 import { env } from './config/env.js';
 
+if (!env.jwtSecret) {
+  console.warn(
+    'Warning: JWT_SECRET is not set in server/.env. Auth endpoints will fail until it is configured.'
+  );
+}
+
 const server = app.listen(env.port, () => {
   console.log(
     `Sweety API server running in ${env.nodeEnv} mode on http://localhost:${env.port}`
