@@ -1,44 +1,154 @@
-import { Link } from 'react-router-dom';
-import { Activity } from 'lucide-react';
-import { Button, Card } from '../components/index.js';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import toast from 'react-hot-toast';
+import AuthLayout from '../layouts/AuthLayout.jsx';
+import { Button, ErrorMessage, Input } from '../components/index.js';
+import { useAuth } from '../hooks/useAuth.js';
+import { extractApiErrors } from '../utils/errorUtils.js';
+import { validateLoginForm } from '../utils/validators.js';
 
 function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
+  const [formValues, setFormValues] = useState({ email: '', password: '' });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [serverError, setServerError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const redirectPath = location.state?.from?.pathname || '/dashboard';
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormValues((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+    if (serverError) {
+      setServerError('');
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setServerError('');
+
+    const validationErrors = validateLoginForm(formValues);
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      return;
+    }
+
+    setFieldErrors({});
+    setIsSubmitting(true);
+
+    try {
+      const user = await login({
+        email: formValues.email.trim(),
+        password: formValues.password,
+      });
+      toast.success(`Welcome back, ${user?.name || 'patient'}!`);
+      navigate(redirectPath, { replace: true });
+    } catch (error) {
+      const { message, fieldErrors: apiFieldErrors } = extractApiErrors(
+        error,
+        'Unable to sign in. Please check your credentials.'
+      );
+      setFieldErrors(apiFieldErrors);
+      if (Object.keys(apiFieldErrors).length === 0) {
+        setServerError(message);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-app-bg flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-brand text-white flex items-center justify-center shadow-xs">
-            <Activity className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink">
-              Sign in to Sweety
-            </h1>
-            <p className="mt-1 text-sm text-muted">
-              Login form will be connected in the Authentication module.
-            </p>
-          </div>
+    <AuthLayout>
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            Welcome back
+          </h1>
+          <p className="text-sm text-muted">
+            Sign in to view your glucose logbook and reports.
+          </p>
         </div>
 
-        <Card>
-          <div className="space-y-4 text-center">
-            <p className="text-sm text-muted">
-              Temporary placeholder page for the <code className="text-ink font-medium">/login</code> route.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-              <Link to="/dashboard" className="w-full sm:w-auto">
-                <Button fullWidth>Go to Overview</Button>
-              </Link>
-              <Link to="/register" className="w-full sm:w-auto">
-                <Button variant="secondary" fullWidth>
-                  Register
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </Card>
+        <ErrorMessage
+          title=""
+          message={serverError}
+        />
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <Input
+            label="Email address"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={formValues.email}
+            onChange={handleChange}
+            error={fieldErrors.email}
+            leftIcon={<Mail className="w-4 h-4" />}
+            disabled={isSubmitting}
+            required
+          />
+
+          <Input
+            label="Password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={formValues.password}
+            onChange={handleChange}
+            error={fieldErrors.password}
+            leftIcon={<Lock className="w-4 h-4" />}
+            disabled={isSubmitting}
+            required
+            rightElement={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-ink hover:bg-app-bg transition-colors cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+            }
+          />
+
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            isLoading={isSubmitting}
+            className="mt-2"
+          >
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
+          </Button>
+        </form>
+
+        <p className="text-center text-sm text-muted">
+          New to Sweety?{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-brand hover:text-brand-dark transition-colors"
+          >
+            Create account
+          </Link>
+        </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }
 

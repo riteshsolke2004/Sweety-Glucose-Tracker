@@ -1,14 +1,28 @@
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { Navbar } from '../components/index.js';
+import { useAuth } from '../hooks/useAuth.js';
 
 function DashboardLayout({
   title = '',
   subtitle = '',
   actions = null,
-  user = null,
-  onLogout = null,
-  isLoggingOut = false,
   children,
 }) {
+  const navigate = useNavigate();
+  const { user, logout, isLoggingOut } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success('You have been logged out.');
+    } catch {
+      toast.error('Session ended locally.');
+    } finally {
+      navigate('/login', { replace: true });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-app-bg flex flex-col">
       <a
@@ -20,7 +34,7 @@ function DashboardLayout({
 
       <Navbar
         user={user}
-        onLogout={onLogout}
+        onLogout={handleLogout}
         isLoggingOut={isLoggingOut}
       />
 
@@ -42,7 +56,9 @@ function DashboardLayout({
                 </p>
               )}
             </div>
-            {actions && <div className="shrink-0 flex items-center gap-2.5">{actions}</div>}
+            {actions && (
+              <div className="shrink-0 flex items-center gap-2.5">{actions}</div>
+            )}
           </div>
         )}
 

@@ -11,11 +11,12 @@
 | **Module 5** | Backend Reports API | Completed | Daily, month-to-date, and previous-month endpoints with Prisma aggregation, 1-decimal rounding, Jan→Dec & leap-year handling, empty-state safety, 45/45 total Jest + Supertest tests passing |
 | **Module 6** | Backend Automated Testing (Isolated PostgreSQL) | In Progress | Isolated `sweety_test_db` setup script, safety guard, `.env.test` (gitignored), and real DB-backed Jest + Supertest integration suites ready; awaiting `postgresql-x64-17` service start to run `test:setup` and `test` |
 | **Module 7** | Frontend Design System & Layout | Completed | Design tokens (`Plus Jakarta Sans`), 13 reusable UI components, `DashboardLayout`, `Navbar`, `ProtectedRoute`, React Router & placeholders; Vite build passed |
-| **Module 8** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
-| **Module 9** | Frontend Reports & Dashboard Integration | Pending | Live dashboard & report views with empty states |
-| **Module 10 (Optional)** | Pagination & Interactive Charts | Pending | Server-side pagination & Recharts |
-| **Module 11 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
-| **Module 12 (Optional)** | Docker Compose & Final Docs | Pending | Containerized dev setup & final README polish |
+| **Module 8** | Authentication Frontend | Completed | Split-screen `AuthLayout` (SVG illustration), `LoginPage`, `RegisterPage`, `authService`, `AuthContext`, `useAuth`, `ProtectedRoute`, `PublicOnlyRoute`, Axios 401 handler; Vite build passed, zero `localStorage` usage |
+| **Module 9** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
+| **Module 10** | Frontend Reports & Dashboard Integration | Pending | Live dashboard & report views with empty states |
+| **Module 11 (Optional)** | Pagination & Interactive Charts | Pending | Server-side pagination & Recharts |
+| **Module 12 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
+| **Module 13 (Optional)** | Docker Compose & Final Docs | Pending | Containerized dev setup & final README polish |
 
 ## Module 1 Checklist
 
@@ -91,6 +92,17 @@
 - [x] Configure React Router routes (`/login`, `/register`, `/dashboard`, `/readings`, `/`, `*`) with temporary placeholder pages
 - [x] Configure `react-hot-toast` matching Sweety design tokens
 - [x] Confirm clean Vite production build (`dist/assets/index-ZlqPY8h9.css`, `dist/assets/index-dBwvRMCk.js`)
+
+## Module 8 Checklist
+
+- [x] Configure Axios response interceptor (`withCredentials: true`, 401 handler skipping auth endpoints)
+- [x] Add `authService`, `errorUtils`, `validators` (incl. 72-byte UTF-8 check & confirm password), `AuthContext`, and `useAuth`
+- [x] Build split-screen `AuthLayout` with purple gradient, Sweety branding, **"Small steps. A clearer picture."**, and original SVG illustration
+- [x] Build `LoginPage` and `RegisterPage` with show/hide password toggles, field-level & server errors, loading/disabled submit states
+- [x] Wire `ProtectedRoute` (restoring session via `GET /api/auth/me`), `PublicOnlyRoute` (redirecting logged-in users to `/dashboard`), and `DashboardLayout` logout flow
+- [x] Verify zero `localStorage` / `sessionStorage` usage for tokens
+- [x] Verify Vite production build (`dist/assets/index-Df8fVShu.js`, `dist/assets/index-BvKJke_5.css`)
+- [ ] Run manual end-to-end check in browser once PostgreSQL 17 and both servers are running
 
 ## Notes / Known Local Environment Issues
 

@@ -1,19 +1,12 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import Loader from './Loader.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 
-/**
- * Guards private routes. Pass `isAuthenticated` and `isLoading` from AuthContext
- * once authentication integration is wired in the next module.
- */
-function ProtectedRoute({
-  children,
-  isAuthenticated = true,
-  isLoading = false,
-  redirectTo = '/login',
-}) {
+function ProtectedRoute({ children, redirectTo = '/login' }) {
+  const { isAuthenticated, isInitializing } = useAuth();
   const location = useLocation();
 
-  if (isLoading) {
+  if (isInitializing) {
     return <Loader fullScreen size="lg" label="Checking your session..." />;
   }
 
