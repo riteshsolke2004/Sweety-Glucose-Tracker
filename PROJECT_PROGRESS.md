@@ -5,9 +5,9 @@
 | Module | Description | Status | Notes |
 |---|---|---|---|
 | **Module 1** | Project Initialization (Git, React + Vite, Tailwind, Express ESM, CORS, Proxy, Health API, Welcome UI) | Completed | Verified build, CORS, `/api/health`, and Vite proxy |
-| **Module 2** | Database Schema, Prisma Setup & Seed | In Progress | Schema, client, migration SQL (`CHECK 40–600`), and `db:check` ready; awaiting local PostgreSQL 17 start & `DATABASE_URL` to run migration and verify live DB |
+| **Module 2** | Database Schema, Prisma Setup & Seed | Completed | `sweety_db` connected, migration `20261227000000_init` applied, `users` & `readings` tables created, `readings_value_range_check` verified |
 | **Module 3** | Backend Core & Authentication API | Completed | Auth endpoints, Zod v4 validation (72-byte bcrypt limit), HTTP-only cookie JWT, token revocation on logout, centralized error handler, 16/16 Jest + Supertest tests passing (mocked Prisma while local DB is stopped) |
-| **Module 4** | Backend Readings CRUD API | Pending | Validation rules, ownership isolation, Jest + Supertest tests |
+| **Module 4** | Backend Readings CRUD API | Completed | Protected CRUD endpoints, exact business validation messages, real calendar/future-date checks, `$transaction` + `P2002` concurrency protection, strict user isolation, date desc + slot-order sorting, 33/33 total tests passing (mocked Prisma while local DB is stopped) |
 | **Module 5** | Backend Reports API | Pending | Daily, month-to-date, previous calendar month reports + tests |
 | **Module 6** | Frontend Layout, Theme & Auth Integration | Pending | Design system, AuthContext, Login/Register, protected routes |
 | **Module 7** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
@@ -38,8 +38,8 @@
 - [x] Create initial migration SQL including `readings_value_range_check` (`CHECK (value >= 40 AND value <= 600)`)
 - [x] Create singleton Prisma client helper (`server/src/config/prisma.js`) and DB verification script (`server/src/utils/checkDb.js`)
 - [x] Remove unintended `sweety-glucose-tracker: file:..` self-reference from `server/package.json` and `client/package.json`
-- [ ] Start local `postgresql-x64-17` service, create `sweety_db`, set `DATABASE_URL` in `server/.env`
-- [ ] Run `npm.cmd run prisma:deploy` and `npm.cmd run db:check` to apply migration and verify live connectivity
+- [x] Start local `postgresql-x64-17` service, create `sweety_db`, set `DATABASE_URL` in `server/.env`
+- [x] Run `npm.cmd run prisma:deploy` and `npm.cmd run db:check` to apply migration and verify live connectivity
 
 ## Module 3 Checklist
 
@@ -51,6 +51,17 @@
 - [x] Implement reliable logout with cookie clearing + server-side `jti` token revocation
 - [x] Configure `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_COOKIE_NAME`, `COOKIE_SAME_SITE`, `BCRYPT_SALT_ROUNDS` via env vars & `.env.example`
 - [x] Add and pass 16 Jest + Supertest tests covering register, duplicate, password limits, login, invalid credentials, protected `/me`, expired/tampered tokens, deleted user, logout invalidation, and malformed JSON
+
+## Module 4 Checklist
+
+- [x] Protect all `/api/readings` routes with `authenticate` middleware
+- [x] Implement `POST /api/readings`, `GET /api/readings`, `GET /api/readings/:id`, `PUT /api/readings/:id`, `DELETE /api/readings/:id`
+- [x] Validate required integer `40–600` glucose value, real calendar dates, future dates (`APP_TIMEZONE`), and allowed time slots with exact error messages
+- [x] Enforce unique slot per user per day and max 4 readings per user per day on both create and update
+- [x] Protect against concurrent duplicate submissions using `prisma.$transaction` and `P2002` handling
+- [x] Bind all operations strictly to `req.user.id` and ignore any client-supplied `userId`
+- [x] Sort readings by `date` descending and slot order; support optional `?date=YYYY-MM-DD` filter
+- [x] Add and pass 17 Jest + Supertest readings tests (33/33 total passing)
 
 ## Notes / Known Local Environment Issues
 

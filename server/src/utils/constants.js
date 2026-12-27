@@ -7,3 +7,28 @@ export const PUBLIC_USER_SELECT = {
   createdAt: true,
   updatedAt: true,
 };
+
+export const TIME_SLOTS = [
+  'MORNING_FASTING',
+  'AFTER_BREAKFAST',
+  'AFTER_LUNCH',
+  'AFTER_DINNER',
+];
+
+export const SLOT_LABELS = {
+  MORNING_FASTING: 'Morning (fasting)',
+  AFTER_BREAKFAST: 'After breakfast',
+  AFTER_LUNCH: 'After lunch',
+  AFTER_DINNER: 'After dinner',
+};
+
+export const SLOT_ORDER = {
+  MORNING_FASTING: 1,
+  AFTER_BREAKFAST: 2,
+  AFTER_LUNCH: 3,
+  AFTER_DINNER: 4,
+};
+
+export const GLUCOSE_MIN_VALUE = 40;
+export const GLUCOSE_MAX_VALUE = 600;
+export const MAX_READINGS_PER_DAY = 4;
