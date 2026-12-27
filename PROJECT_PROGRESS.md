@@ -5,7 +5,7 @@
 | Module | Description | Status | Notes |
 |---|---|---|---|
 | **Module 1** | Project Initialization (Git, React + Vite, Tailwind, Express ESM, CORS, Proxy, Health API, Welcome UI) | Completed | Verified build, CORS, `/api/health`, and Vite proxy |
-| **Module 2** | Database Schema, Prisma Setup & Seed | Pending | PostgreSQL + `User` & `Reading` models + CHECK constraint |
+| **Module 2** | Database Schema, Prisma Setup & Seed | In Progress | Schema, client, migration SQL (`CHECK 40–600`), and `db:check` ready; awaiting local PostgreSQL 17 start & `DATABASE_URL` to run migration and verify live DB |
 | **Module 3** | Backend Core & Authentication API | Pending | Register, login, logout, me, bcrypt, JWT HTTP-only cookies, tests |
 | **Module 4** | Backend Readings CRUD API | Pending | Validation rules, ownership isolation, Jest + Supertest tests |
 | **Module 5** | Backend Reports API | Pending | Daily, month-to-date, previous calendar month reports + tests |
@@ -28,6 +28,18 @@
 - [x] Create simple purple/lavender welcome screen connected to `/api/health`
 - [x] Add root scripts (`concurrently`) to run frontend and backend together
 - [x] Verify dependencies install, both servers run, and frontend communicates with `/api/health`
+
+## Module 2 Checklist
+
+- [x] Install compatible Prisma ORM (`prisma` + `@prisma/client` v6)
+- [x] Configure `DATABASE_URL` in `server/src/config/env.js` and `server/.env.example`
+- [x] Define `TimeSlot` enum, `User` model, and `Reading` model (`@db.Date`, composite unique key, composite index, cascade FK)
+- [x] Validate schema and generate Prisma Client (`v6.19.3`)
+- [x] Create initial migration SQL including `readings_value_range_check` (`CHECK (value >= 40 AND value <= 600)`)
+- [x] Create singleton Prisma client helper (`server/src/config/prisma.js`) and DB verification script (`server/src/utils/checkDb.js`)
+- [x] Remove unintended `sweety-glucose-tracker: file:..` self-reference from `server/package.json` and `client/package.json`
+- [ ] Start local `postgresql-x64-17` service, create `sweety_db`, set `DATABASE_URL` in `server/.env`
+- [ ] Run `npm.cmd run prisma:deploy` and `npm.cmd run db:check` to apply migration and verify live connectivity
 
 ## Notes / Known Local Environment Issues
 
