@@ -1,6 +1,7 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
   generateDailyReport,
+  generateGlucoseTrends,
   generateMonthToDateReport,
   generateMonthlyReport,
 } from '../services/reportService.js';
@@ -29,5 +30,17 @@ export const getMonthlyReport = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: report,
+  });
+});
+
+export const getTrends = asyncHandler(async (req, res) => {
+  const trends = await generateGlucoseTrends(req.user.id, {
+    type: req.query.type,
+    date: req.query.date,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: trends,
   });
 });

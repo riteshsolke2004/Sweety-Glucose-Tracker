@@ -3,10 +3,14 @@ import {
   getDailyReport,
   getMonthToDateReport,
   getMonthlyReport,
+  getTrends,
 } from '../controllers/reportController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateMiddleware.js';
-import { reportQuerySchema } from '../validators/reportValidator.js';
+import {
+  reportQuerySchema,
+  trendsQuerySchema,
+} from '../validators/reportValidator.js';
 
 const router = Router();
 
@@ -20,5 +24,6 @@ router.get(
   getMonthToDateReport
 );
 router.get('/monthly', validate(reportQuerySchema, 'query'), getMonthlyReport);
+router.get('/trends', validate(trendsQuerySchema, 'query'), getTrends);
 
 export default router;

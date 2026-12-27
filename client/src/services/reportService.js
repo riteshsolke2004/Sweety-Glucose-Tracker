@@ -26,3 +26,10 @@ export const fetchReportByType = async (reportType, date) => {
       return fetchDailyReport(date);
   }
 };
+
+export const fetchGlucoseTrends = async (type, date) => {
+  const response = await api.get('/reports/trends', {
+    params: { type, date },
+  });
+  return response.data;
+};

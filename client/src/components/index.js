@@ -8,6 +8,7 @@ export { default as ConfirmDialog } from './ConfirmDialog.jsx';
 export { default as Loader } from './Loader.jsx';
 export { default as EmptyState } from './EmptyState.jsx';
 export { default as ErrorMessage } from './ErrorMessage.jsx';
+export { default as GlucoseTrendChart } from './GlucoseTrendChart.jsx';
 export { default as StatCard } from './StatCard.jsx';
 export { default as Navbar } from './Navbar.jsx';
 export { default as ProtectedRoute } from './ProtectedRoute.jsx';

@@ -247,4 +247,74 @@ describe('Glucose Reports Integration Tests (/api/reports)', () => {
       expect(res.status).toBe(400);
     }
   });
+
+  describe('Glucose trends (GET /api/reports/trends)', () => {
+    it('returns 401 when unauthenticated and 400 for invalid trend type', async () => {
+      const unauth = await request(app).get('/api/reports/trends?type=daily&date=2026-10-15');
+      expect(unauth.status).toBe(401);
+
+      const badType = await request(app)
+        .get('/api/reports/trends?type=yearly&date=2026-10-15')
+        .set('Cookie', userA.cookie);
+      expect(badType.status).toBe(400);
+    });
+
+    it('returns 7-day rolling averages ending on selected date with null gaps for missing days', async () => {
+      // Excluded: before 7-day window & another user
+      await seedReading(userA.user.id, '2026-10-08', 'MORNING_FASTING', 250);
+      await seedReading(userB.user.id, '2026-10-12', 'AFTER_LUNCH', 400);
+
+      // Included: Oct 10 (100, 121 -> 110.5), Oct 15 (95, 130, 146 -> 123.7)
+      await seedReading(userA.user.id, '2026-10-10', 'MORNING_FASTING', 100);
+      await seedReading(userA.user.id, '2026-10-10', 'AFTER_DINNER', 121);
+      await seedReading(userA.user.id, '2026-10-15', 'MORNING_FASTING', 95);
+      await seedReading(userA.user.id, '2026-10-15', 'AFTER_BREAKFAST', 130);
+      await seedReading(userA.user.id, '2026-10-15', 'AFTER_DINNER', 146);
+
+      const res = await request(app)
+        .get('/api/reports/trends?type=daily&date=2026-10-15')
+        .set('Cookie', userA.cookie);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toMatchObject({
+        type: 'daily',
+        startDate: '2026-10-09',
+        endDate: '2026-10-15',
+        totalReadings: 5,
+        hasData: true,
+      });
+      expect(res.body.data.points).toHaveLength(7);
+
+      const byDate = Object.fromEntries(res.body.data.points.map((p) => [p.date, p]));
+      expect(byDate['2026-10-09']).toMatchObject({ average: null, count: 0 });
+      expect(byDate['2026-10-10']).toMatchObject({ average: 110.5, count: 2, lowest: 100, highest: 121 });
+      expect(byDate['2026-10-12']).toMatchObject({ average: null, count: 0 });
+      expect(byDate['2026-10-15']).toMatchObject({ average: 123.7, count: 3, lowest: 95, highest: 146 });
+    });
+
+    it('returns full month-to-date and previous-month series including leap-year February', async () => {
+      await seedReading(userA.user.id, '2026-10-01', 'MORNING_FASTING', 102);
+      const mtd = await request(app)
+        .get('/api/reports/trends?type=month-to-date&date=2026-10-15')
+        .set('Cookie', userA.cookie);
+
+      expect(mtd.status).toBe(200);
+      expect(mtd.body.data.startDate).toBe('2026-10-01');
+      expect(mtd.body.data.endDate).toBe('2026-10-15');
+      expect(mtd.body.data.points).toHaveLength(15);
+      expect(mtd.body.data.points[0]).toMatchObject({ date: '2026-10-01', average: 102, count: 1 });
+      expect(mtd.body.data.points[1]).toMatchObject({ date: '2026-10-02', average: null, count: 0 });
+
+      const leap = await request(app)
+        .get('/api/reports/trends?type=monthly&date=2024-03-31')
+        .set('Cookie', userA.cookie);
+
+      expect(leap.status).toBe(200);
+      expect(leap.body.data.startDate).toBe('2024-02-01');
+      expect(leap.body.data.endDate).toBe('2024-02-29');
+      expect(leap.body.data.points).toHaveLength(29);
+      expect(leap.body.data.hasData).toBe(false);
+      expect(leap.body.data.totalReadings).toBe(0);
+    });
+  });
 });

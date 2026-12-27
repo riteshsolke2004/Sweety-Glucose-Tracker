@@ -15,8 +15,25 @@ const parseSameSite = (value) => {
   return 'lax';
 };
 
+const parseBoolean = (value, fallback) => {
+  if (value === undefined || value === '') {
+    return fallback;
+  }
+  if (value.toLowerCase() === 'true') {
+    return true;
+  }
+  if (value.toLowerCase() === 'false') {
+    return false;
+  }
+  return fallback;
+};
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 const cookieSameSite = parseSameSite(process.env.COOKIE_SAME_SITE);
+const cookieSecure =
+  cookieSameSite === 'none'
+    ? true
+    : parseBoolean(process.env.COOKIE_SECURE, nodeEnv === 'production');
 
 export const env = {
   nodeEnv,
@@ -29,6 +46,6 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   jwtCookieName: process.env.JWT_COOKIE_NAME || 'sweety_token',
   cookieSameSite,
-  cookieSecure: nodeEnv === 'production' || cookieSameSite === 'none',
+  cookieSecure,
   bcryptSaltRounds: parsePositiveInt(process.env.BCRYPT_SALT_ROUNDS, 10),
 };

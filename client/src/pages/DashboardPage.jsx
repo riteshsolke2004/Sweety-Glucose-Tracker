@@ -25,6 +25,7 @@ import {
   DatePicker,
   EmptyState,
   ErrorMessage,
+  GlucoseTrendChart,
   Loader,
   ReadingForm,
   StatCard,
@@ -32,6 +33,7 @@ import {
 import { useAuth } from '../hooks/useAuth.js';
 import {
   fetchDailyReport,
+  fetchGlucoseTrends,
   fetchReportByType,
 } from '../services/reportService.js';
 import { deleteReading } from '../services/readingService.js';
@@ -89,6 +91,7 @@ function DashboardPage() {
   const [reportType, setReportType] = useState('daily');
   const [selectedDate, setSelectedDate] = useState(today);
   const [report, setReport] = useState(null);
+  const [trends, setTrends] = useState(null);
   const [dailyReadings, setDailyReadings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -108,28 +111,35 @@ function DashboardPage() {
 
     // Clear previous state immediately to avoid showing stale data when switching reports/dates
     setReport(null);
+    setTrends(null);
     setDailyReadings([]);
     setErrorMessage('');
     setIsLoading(true);
 
     try {
       if (reportType === 'daily') {
-        const res = await fetchReportByType('daily', selectedDate);
+        const [dailyRes, trendRes] = await Promise.all([
+          fetchReportByType('daily', selectedDate),
+          fetchGlucoseTrends('daily', selectedDate),
+        ]);
         if (activeRequestId.current !== requestId) {
           return;
         }
-        const dailyData = res?.data || null;
+        const dailyData = dailyRes?.data || null;
         setReport(dailyData);
+        setTrends(trendRes?.data || null);
         setDailyReadings(dailyData?.readings || []);
       } else {
-        const [reportRes, dailyRes] = await Promise.all([
+        const [reportRes, dailyRes, trendRes] = await Promise.all([
           fetchReportByType(reportType, selectedDate),
           fetchDailyReport(selectedDate),
+          fetchGlucoseTrends(reportType, selectedDate),
         ]);
         if (activeRequestId.current !== requestId) {
           return;
         }
         setReport(reportRes?.data || null);
+        setTrends(trendRes?.data || null);
         setDailyReadings(dailyRes?.data?.readings || []);
       }
     } catch (error) {
@@ -222,6 +232,15 @@ function DashboardPage() {
   const activeRangeLabel = report
     ? formatDateRangeLabel(report.startDate, report.endDate)
     : '';
+  const trendRangeLabel = trends
+    ? formatDateRangeLabel(trends.startDate, trends.endDate)
+    : '';
+  const trendSubtitlePrefix =
+    reportType === 'daily'
+      ? 'Last 7 days daily averages'
+      : reportType === 'month-to-date'
+        ? 'Month-to-date daily averages'
+        : 'Previous month daily averages';
   const readingsCountLabel = isLoading
     ? null
     : isDailyReport
@@ -382,33 +401,33 @@ function DashboardPage() {
 
       {/* Lower two-column section */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
-        {/* Glucose trend section (chart module placeholder) */}
+        {/* Glucose trend chart section */}
         <Card
           title="Glucose trend"
           subtitle={
             isLoading
-              ? 'Fetching report summary...'
-              : activeRangeLabel
-                ? `Selected period: ${activeRangeLabel}`
-                : 'Visual trend over time'
+              ? 'Loading trend data...'
+              : trendRangeLabel
+                ? `${trendSubtitlePrefix} · ${trendRangeLabel}`
+                : trendSubtitlePrefix
           }
           className="lg:col-span-7"
         >
           {isLoading ? (
             <div className="py-16 flex justify-center">
-              <Loader size="md" label="Loading trend data..." />
+              <Loader size="md" label="Loading trend chart..." />
             </div>
           ) : errorMessage ? (
             <EmptyState
               icon={BarChart3}
               title="Trend unavailable"
-              description="Retry loading this report to inspect the period summary."
+              description="Retry loading this report to view your glucose trend chart."
             />
-          ) : !report || report.count === 0 ? (
+          ) : !trends || !trends.hasData ? (
             <EmptyState
               icon={BarChart3}
-              title="No readings for this period"
-              description={`No glucose readings were recorded between ${activeRangeLabel || formatDisplayDate(selectedDate)}.`}
+              title="No readings for this trend window"
+              description={`No glucose readings were recorded between ${trendRangeLabel || formatDisplayDate(selectedDate)}.`}
               action={
                 <Button
                   size="sm"
@@ -420,18 +439,12 @@ function DashboardPage() {
               }
             />
           ) : (
-            <div className="rounded-xl border border-dashed border-brand-border bg-brand-soft/45 px-6 py-12 text-center space-y-2.5">
-              <div className="w-11 h-11 rounded-2xl bg-surface border border-brand-border text-brand flex items-center justify-center mx-auto">
-                <BarChart3 className="w-5 h-5" aria-hidden="true" />
+            <div className="space-y-3">
+              <GlucoseTrendChart points={trends.points} height={280} />
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs text-muted">
+                <span>Daily average glucose (mg/dl)</span>
+                <span>Missing days appear as gaps in the line</span>
               </div>
-              <h3 className="text-sm font-semibold text-ink">
-                Interactive chart coming in the Charts module
-              </h3>
-              <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto leading-relaxed">
-                {report.count} reading{report.count === 1 ? '' : 's'} loaded for{' '}
-                <span className="font-medium text-ink">{activeRangeLabel}</span>{' '}
-                (Avg {formatAverage(report.average)} mg/dl, range {report.lowest}–{report.highest} mg/dl).
-              </p>
             </div>
           )}
         </Card>

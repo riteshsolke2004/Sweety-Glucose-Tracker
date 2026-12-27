@@ -136,3 +136,33 @@ export const getPreviousMonthRange = (dateStr) => {
     endDate: formatDateParts(prevYear, prevMonth, lastDay),
   };
 };
+
+/**
+ * Shifts a YYYY-MM-DD string by daysDelta using UTC calendar math (DST-safe).
+ */
+export const shiftDateString = (dateStr, daysDelta) => {
+  const { year, month, day } = parseDateParts(dateStr);
+  const shifted = new Date(Date.UTC(year, month - 1, day + daysDelta));
+  return shifted.toISOString().slice(0, 10);
+};
+
+/**
+ * Returns inclusive 7-day rolling bounds ending on dateStr (6 days prior through dateStr).
+ */
+export const getRollingSevenDayRange = (dateStr) => ({
+  startDate: shiftDateString(dateStr, -6),
+  endDate: dateStr,
+});
+
+/**
+ * Returns an ordered array of every YYYY-MM-DD date from startDate through endDate inclusive.
+ */
+export const listDatesInRange = (startDate, endDate) => {
+  const dates = [];
+  let current = startDate;
+  while (current <= endDate) {
+    dates.push(current);
+    current = shiftDateString(current, 1);
+  }
+  return dates;
+};

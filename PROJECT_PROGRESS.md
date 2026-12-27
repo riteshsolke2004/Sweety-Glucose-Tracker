@@ -15,8 +15,9 @@
 | **Module 9** | Glucose Overview Dashboard | Completed | Live report controls, 4 stat cards (purple Average, coral Highest, green Lowest, blue Readings), trend placeholder, daily slot CRUD cards, `ReadingModal`, `readingService`, `reportService`; Vite build passed |
 | **Module 10** | Reading Management Frontend | Completed | Reusable `ReadingForm` modal (auto open slot, occupied-slot lookup, double-submit guard, edit/create validation), live `ReadingsPage` (Logbook), delete `ConfirmDialog`, Dashboard integration; Vite build passed |
 | **Module 11** | Reading History & Pagination | Completed | Server-side SQL pagination (`page`, `limit`, max `100`, stable enum sorting), paginated Logbook UI with auto step-back on last-item delete, 42/42 DB tests passing, Vite build passed |
-| **Module 12 (Optional)** | Interactive Charts (Recharts) | Pending | Replace trend placeholder with Recharts chart |
-| **Module 13 (Optional)** | Frontend Testing & Docker Compose | Pending | Vitest + RTL, Docker Compose & final README polish |
+| **Module 12** | Glucose Trend Visualization (Recharts) | Completed | Dedicated `GET /api/reports/trends` endpoint (`groupBy` daily averages, `null` gaps), theme-aware Recharts `GlucoseTrendChart`, integrated into Dashboard, **45/45** DB tests passing, Vite build passed |
+| **Module 13 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
+| **Module 14** | Docker Configuration | In Progress | Dockerfiles, `nginx.conf`, `.dockerignore`, `docker-compose.yml`, `.env.docker.example`, and `seed.js` validated (`docker compose config` exit 0, 45/45 DB tests); awaiting Docker Desktop engine start to verify `docker compose up --build` |
 
 ## Module 1 Checklist
 
@@ -138,6 +139,27 @@
 - [x] Auto-step back to previous page after deleting the last entry on a page > 1
 - [x] Add 4 backend pagination integration tests covering default limit 20, empty metadata, validation/max 100, and delete metadata update (**42/42 total passing on `sweety_test_db`**)
 - [x] Verify Vite production build (`dist/assets/index-6SW9KqH4.js`, `dist/assets/index-tsZjOhe9.css`)
+
+## Module 12 Checklist
+
+- [x] Install `recharts` in `client/` (0 vulnerabilities)
+- [x] Add `shiftDateString`, `getRollingSevenDayRange`, and `listDatesInRange` helpers in `server/src/utils/dateUtils.js`
+- [x] Implement authenticated `GET /api/reports/trends?type=daily|month-to-date|monthly&date=YYYY-MM-DD` using Prisma `groupBy`
+- [x] Emit `null` averages for missing calendar dates so charts display gaps instead of zeros
+- [x] Build responsive, light/dark theme-aware `GlucoseTrendChart` (purple line, lavender gradient fill, circular points, dashed horizontal grid, formatted dates, `mg/dl` tooltip, empty state)
+- [x] Integrate chart into `DashboardPage` with stale-data protection and auto-refresh on reading add/edit/delete
+- [x] Add 3 trends integration tests (**45/45 total passing on `sweety_test_db`**)
+- [x] Verify Vite production build (`dist/assets/index-DBI86aVE.js`, `dist/assets/index-Bl4A5FL-.css`)
+
+## Module 14 Checklist
+
+- [x] Create `server/Dockerfile`, `server/.dockerignore` (Node 22 Alpine, OpenSSL, non-root `node` user, safe `prisma migrate deploy`)
+- [x] Create `client/Dockerfile`, `client/nginx.conf`, `client/.dockerignore` (multi-stage build, SPA fallback, `/api/` reverse proxy)
+- [x] Create root `docker-compose.yml` (persistent `sweety_pgdata` volume, DB & backend health checks, `service_healthy` ordering, required secret guards)
+- [x] Create `.env.docker.example` and optional `COOKIE_SECURE` env override (preserves non-Docker setup)
+- [x] Add idempotent `server/prisma/seed.js` + `npm run seed` / `npm run prisma:seed` command (separate from startup)
+- [x] Validate `docker compose --env-file .env.docker.example config --quiet` (exit code `0`) and backend tests (**45/45 passing**)
+- [ ] Start Docker Desktop and verify `docker compose up --build`
 
 ## Notes / Known Local Environment Issues
 

@@ -5,6 +5,8 @@ import {
   getDailyDateRange,
   getMonthToDateRange,
   getPreviousMonthRange,
+  getRollingSevenDayRange,
+  listDatesInRange,
   toDbDate,
 } from '../utils/dateUtils.js';
 
@@ -117,4 +119,80 @@ export const generateMonthToDateReport = async (userId, dateStr) => {
 export const generateMonthlyReport = async (userId, dateStr) => {
   const range = getPreviousMonthRange(dateStr);
   return buildReportForRange(userId, range);
+};
+
+const getTrendRange = (type, dateStr) => {
+  switch (type) {
+    case 'month-to-date':
+      return getMonthToDateRange(dateStr);
+    case 'monthly':
+      return getPreviousMonthRange(dateStr);
+    case 'daily':
+    default:
+      return getRollingSevenDayRange(dateStr);
+  }
+};
+
+export const generateGlucoseTrends = async (userId, { type, date }) => {
+  const { startDate, endDate } = getTrendRange(type, date);
+
+  const grouped = await prisma.reading.groupBy({
+    by: ['date'],
+    where: {
+      userId,
+      date: {
+        gte: toDbDate(startDate),
+        lte: toDbDate(endDate),
+      },
+    },
+    _avg: { value: true },
+    _max: { value: true },
+    _min: { value: true },
+    _count: { _all: true },
+    orderBy: { date: 'asc' },
+  });
+
+  const statsByDate = new Map();
+  let totalReadings = 0;
+
+  for (const row of grouped) {
+    const key = formatDbDate(row.date);
+    const count = Number.isInteger(row._count?._all) ? row._count._all : 0;
+    totalReadings += count;
+
+    statsByDate.set(key, {
+      average: roundToOneDecimal(row._avg?.value),
+      highest: row._max?.value ?? null,
+      lowest: row._min?.value ?? null,
+      count,
+    });
+  }
+
+  // Emit every calendar day in range with null values for missing days
+  // so charts render gaps instead of plotting zero.
+  const points = listDatesInRange(startDate, endDate).map((pointDate) => {
+    const dayStats = statsByDate.get(pointDate);
+    if (!dayStats) {
+      return {
+        date: pointDate,
+        average: null,
+        highest: null,
+        lowest: null,
+        count: 0,
+      };
+    }
+    return {
+      date: pointDate,
+      ...dayStats,
+    };
+  });
+
+  return {
+    type,
+    startDate,
+    endDate,
+    totalReadings,
+    hasData: totalReadings > 0,
+    points,
+  };
 };

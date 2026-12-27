@@ -48,6 +48,20 @@ export const formatDisplayDate = (dateStr) => {
 };
 
 /**
+ * Formats YYYY-MM-DD as "15 Oct" for compact chart axes.
+ */
+export const formatShortDate = (dateStr) => {
+  if (!dateStr || typeof dateStr !== 'string') {
+    return '';
+  }
+  const [, month, day] = dateStr.split('-').map(Number);
+  if (!month || !day) {
+    return dateStr;
+  }
+  return `${day} ${SHORT_MONTHS[month - 1]}`;
+};
+
+/**
  * Formats an inclusive date range cleanly for report headers.
  */
 export const formatDateRangeLabel = (startDate, endDate) => {
