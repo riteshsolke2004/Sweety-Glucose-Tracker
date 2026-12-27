@@ -14,7 +14,9 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "db:check": "node src/utils/checkDb.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+    "test:setup": "node src/utils/setupTestDb.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --watch"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",

@@ -9,12 +9,13 @@
 | **Module 3** | Backend Core & Authentication API | Completed | Auth endpoints, Zod v4 validation (72-byte bcrypt limit), HTTP-only cookie JWT, token revocation on logout, centralized error handler, 16/16 Jest + Supertest tests passing (mocked Prisma while local DB is stopped) |
 | **Module 4** | Backend Readings CRUD API | Completed | Protected CRUD endpoints, exact business validation messages, real calendar/future-date checks, `$transaction` + `P2002` concurrency protection, strict user isolation, date desc + slot-order sorting, 33/33 total tests passing (mocked Prisma while local DB is stopped) |
 | **Module 5** | Backend Reports API | Completed | Daily, month-to-date, and previous-month endpoints with Prisma aggregation, 1-decimal rounding, Jan→Dec & leap-year handling, empty-state safety, 45/45 total Jest + Supertest tests passing |
-| **Module 6** | Frontend Layout, Theme & Auth Integration | Pending | Design system, AuthContext, Login/Register, protected routes |
-| **Module 7** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
-| **Module 8** | Frontend Reports & Dashboard Integration | Pending | Live dashboard & report views with empty states |
-| **Module 9 (Optional)** | Pagination & Interactive Charts | Pending | Server-side pagination & Recharts |
-| **Module 10 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
-| **Module 11 (Optional)** | Docker Compose & Final Docs | Pending | Containerized dev setup & final README polish |
+| **Module 6** | Backend Automated Testing (Isolated PostgreSQL) | In Progress | Isolated `sweety_test_db` setup script, safety guard, `.env.test` (gitignored), and real DB-backed Jest + Supertest integration suites ready; awaiting `postgresql-x64-17` service start to run `test:setup` and `test` |
+| **Module 7** | Frontend Layout, Theme & Auth Integration | Pending | Design system, AuthContext, Login/Register, protected routes |
+| **Module 8** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
+| **Module 9** | Frontend Reports & Dashboard Integration | Pending | Live dashboard & report views with empty states |
+| **Module 10 (Optional)** | Pagination & Interactive Charts | Pending | Server-side pagination & Recharts |
+| **Module 11 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
+| **Module 12 (Optional)** | Docker Compose & Final Docs | Pending | Containerized dev setup & final README polish |
 
 ## Module 1 Checklist
 
@@ -71,6 +72,16 @@
 - [x] Round average to 1 decimal place; return `count: 0`, `null` stats, `readings: []` when empty (never `NaN`)
 - [x] Order daily readings by time slot; order MTD/monthly readings by date descending and slot order
 - [x] Add and pass 12 report & date-range tests covering sample calculations, Jan→Dec rollover, leap/non-leap February, empty states, and validation (45/45 total passing)
+
+## Module 6 Checklist
+
+- [x] Ignore `.env.test` in root `.gitignore` and add `server/.env.test.example`
+- [x] Configure isolated `server/.env.test` targeting `sweety_test_db` (gitignored)
+- [x] Add `server/src/utils/setupTestDb.js` (`npm.cmd run test:setup`) to create & migrate `sweety_test_db`
+- [x] Add `setupEnv.js` & `testDb.js` safety guards refusing to run against non-test databases
+- [x] Update Jest config (`setupFiles`, `--runInBand`) and `npm test` / `test:setup` / `test:watch` scripts
+- [x] Rewrite `auth.test.js`, `readings.test.js`, and `reports.test.js` as real PostgreSQL integration tests (incl. DB `CHECK 40..600` test & real `Promise.all` concurrent duplicate test)
+- [ ] Start `postgresql-x64-17`, run `npm.cmd run test:setup`, and run `npm.cmd test` against `sweety_test_db`
 
 ## Notes / Known Local Environment Issues
 
