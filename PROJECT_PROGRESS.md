@@ -12,10 +12,10 @@
 | **Module 6** | Backend Automated Testing (Isolated PostgreSQL) | In Progress | Isolated `sweety_test_db` setup script, safety guard, `.env.test` (gitignored), and real DB-backed Jest + Supertest integration suites ready; awaiting `postgresql-x64-17` service start to run `test:setup` and `test` |
 | **Module 7** | Frontend Design System & Layout | Completed | Design tokens (`Plus Jakarta Sans`), 13 reusable UI components, `DashboardLayout`, `Navbar`, `ProtectedRoute`, React Router & placeholders; Vite build passed |
 | **Module 8** | Authentication Frontend | Completed | Split-screen `AuthLayout` (SVG illustration), `LoginPage`, `RegisterPage`, `authService`, `AuthContext`, `useAuth`, `ProtectedRoute`, `PublicOnlyRoute`, Axios 401 handler; Vite build passed, zero `localStorage` usage |
-| **Module 9** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
-| **Module 10** | Frontend Reports & Dashboard Integration | Pending | Live dashboard & report views with empty states |
-| **Module 11 (Optional)** | Pagination & Interactive Charts | Pending | Server-side pagination & Recharts |
-| **Module 12 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
+| **Module 9** | Glucose Overview Dashboard | Completed | Live report controls, 4 stat cards (purple Average, coral Highest, green Lowest, blue Readings), trend placeholder, daily slot CRUD cards, `ReadingModal`, `readingService`, `reportService`; Vite build passed |
+| **Module 10** | Frontend Logbook / Readings Page | Pending | Full readings history table, filtering, add/edit/delete |
+| **Module 11 (Optional)** | Interactive Charts (Recharts) | Pending | Replace trend placeholder with Recharts chart |
+| **Module 12 (Optional)** | Pagination & Frontend Testing | Pending | Server-side pagination & Vitest + RTL |
 | **Module 13 (Optional)** | Docker Compose & Final Docs | Pending | Containerized dev setup & final README polish |
 
 ## Module 1 Checklist
@@ -103,6 +103,19 @@
 - [x] Verify zero `localStorage` / `sessionStorage` usage for tokens
 - [x] Verify Vite production build (`dist/assets/index-Df8fVShu.js`, `dist/assets/index-BvKJke_5.css`)
 - [ ] Run manual end-to-end check in browser once PostgreSQL 17 and both servers are running
+
+## Module 9 Checklist
+
+- [x] Create client `dateUtils.js`, `readingService.js`, `reportService.js`, and `validateReadingForm`
+- [x] Extend `StatCard` with `variant="primary"` (purple Average card) and `tone="blue"` (Readings card)
+- [x] Create reusable `ReadingModal` (add/edit with client + backend error mapping)
+- [x] Build `DashboardPage` header ("Glucose overview", personalized subtitle, purple `+ Add reading` button)
+- [x] Build segmented report tabs (`Daily`, `Month-to-date`, `Previous month`) and date selector (prev/next day, date picker, future dates disabled)
+- [x] Display actual report date range and prevent stale data flashes with request sequence guard
+- [x] Build 4 responsive stat cards + Glucose trend placeholder + 4 Daily reading slot rows (`Sunrise`, `Coffee`, `Sun`, `Moon`) with Add / Edit / Delete + `ConfirmDialog`
+- [x] Verify Vite production build (`dist/assets/index-DEtzUHDX.js`, `dist/assets/index-DYT_2LBW.css`)
+- [ ] Run manual check in browser with running PostgreSQL 17 and backend server
+- [x] Add Light / Dark theme toggle (`ThemeContext`, `useTheme`, `ThemeToggle`, `:root.dark` tokens, FOUC prevention, Navbar & AuthLayout integration, themed toasts)
 
 ## Notes / Known Local Environment Issues
 

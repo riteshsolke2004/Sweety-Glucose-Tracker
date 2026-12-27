@@ -1,4 +1,5 @@
 import { Activity } from 'lucide-react';
+import { ThemeToggle } from '../components/index.js';
 
 function AuthIllustration() {
   return (
@@ -133,7 +134,11 @@ function AuthLayout({ children }) {
       </aside>
 
       {/* Right form panel */}
-      <main className="flex flex-col justify-center items-center px-4 py-10 sm:px-8 bg-surface">
+      <main className="relative flex flex-col justify-center items-center px-4 py-10 sm:px-8 bg-surface">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+          <ThemeToggle />
+        </div>
+
         {/* Compact brand header on mobile/tablet */}
         <div className="lg:hidden flex items-center gap-2.5 mb-8">
           <span className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-xs">

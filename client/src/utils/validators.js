@@ -1,4 +1,13 @@
+import {
+  GLUCOSE_MAX_VALUE,
+  GLUCOSE_MIN_VALUE,
+  TIME_SLOT_OPTIONS,
+} from './constants.js';
+import { getTodayDateString } from './dateUtils.js';
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const VALID_SLOTS = new Set(TIME_SLOT_OPTIONS.map((option) => option.value));
 const BCRYPT_MAX_PASSWORD_BYTES = 72;
 const textEncoder = new TextEncoder();
 
@@ -62,6 +71,38 @@ export const validateRegisterForm = ({
     errors.confirmPassword = 'Please confirm your password.';
   } else if (password !== confirmPassword) {
     errors.confirmPassword = 'Passwords do not match.';
+  }
+
+  return errors;
+};
+
+export const validateReadingForm = ({ date, slot, value }) => {
+  const errors = {};
+  const today = getTodayDateString();
+
+  if (!date || !DATE_PATTERN.test(date)) {
+    errors.date = 'Please select a valid date.';
+  } else if (date > today) {
+    errors.date = 'Date cannot be in the future.';
+  }
+
+  if (!slot || !VALID_SLOTS.has(slot)) {
+    errors.slot = 'Please select a valid time slot.';
+  }
+
+  const rawValue = typeof value === 'string' ? value.trim() : value;
+  if (rawValue === '' || rawValue === null || rawValue === undefined) {
+    errors.value = 'Please enter a glucose value.';
+  } else {
+    const numeric = Number(rawValue);
+    if (
+      !Number.isFinite(numeric) ||
+      !Number.isInteger(numeric) ||
+      numeric < GLUCOSE_MIN_VALUE ||
+      numeric > GLUCOSE_MAX_VALUE
+    ) {
+      errors.value = `Enter a whole number between ${GLUCOSE_MIN_VALUE} and ${GLUCOSE_MAX_VALUE} mg/dl.`;
+    }
   }
 
   return errors;

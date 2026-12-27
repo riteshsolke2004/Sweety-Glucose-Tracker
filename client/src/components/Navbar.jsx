@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../utils/cn.js';
 import Button from './Button.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -83,7 +84,9 @@ function Navbar({
         </div>
 
         <div className="hidden md:flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 pr-3 border-r border-line">
+          <ThemeToggle />
+
+          <div className="flex items-center gap-2.5 pl-1 pr-3 border-r border-line">
             <span
               className="w-8 h-8 rounded-full bg-brand-soft text-brand-dark text-xs font-semibold flex items-center justify-center border border-brand-border"
               aria-hidden="true"
@@ -107,20 +110,24 @@ function Navbar({
           </Button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-navigation"
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-line text-ink hover:bg-app-bg transition-colors cursor-pointer"
-        >
-          {mobileMenuOpen ? (
-            <X className="w-5 h-5" aria-hidden="true" />
-          ) : (
-            <Menu className="w-5 h-5" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex md:hidden items-center gap-2 shrink-0">
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-line text-ink hover:bg-app-bg transition-colors cursor-pointer"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {mobileMenuOpen && (

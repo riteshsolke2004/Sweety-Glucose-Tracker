@@ -11,3 +11,5 @@ export { default as ErrorMessage } from './ErrorMessage.jsx';
 export { default as StatCard } from './StatCard.jsx';
 export { default as Navbar } from './Navbar.jsx';
 export { default as ProtectedRoute } from './ProtectedRoute.jsx';
+export { default as ReadingModal } from './ReadingModal.jsx';
+export { default as ThemeToggle } from './ThemeToggle.jsx';
