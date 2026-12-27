@@ -8,7 +8,7 @@
 | **Module 2** | Database Schema, Prisma Setup & Seed | Completed | `sweety_db` connected, migration `20261227000000_init` applied, `users` & `readings` tables created, `readings_value_range_check` verified |
 | **Module 3** | Backend Core & Authentication API | Completed | Auth endpoints, Zod v4 validation (72-byte bcrypt limit), HTTP-only cookie JWT, token revocation on logout, centralized error handler, 16/16 Jest + Supertest tests passing (mocked Prisma while local DB is stopped) |
 | **Module 4** | Backend Readings CRUD API | Completed | Protected CRUD endpoints, exact business validation messages, real calendar/future-date checks, `$transaction` + `P2002` concurrency protection, strict user isolation, date desc + slot-order sorting, 33/33 total tests passing (mocked Prisma while local DB is stopped) |
-| **Module 5** | Backend Reports API | Pending | Daily, month-to-date, previous calendar month reports + tests |
+| **Module 5** | Backend Reports API | Completed | Daily, month-to-date, and previous-month endpoints with Prisma aggregation, 1-decimal rounding, Jan→Dec & leap-year handling, empty-state safety, 45/45 total Jest + Supertest tests passing |
 | **Module 6** | Frontend Layout, Theme & Auth Integration | Pending | Design system, AuthContext, Login/Register, protected routes |
 | **Module 7** | Frontend Readings Management | Pending | Add/edit/delete readings, client validation, loading/empty states |
 | **Module 8** | Frontend Reports & Dashboard Integration | Pending | Live dashboard & report views with empty states |
@@ -62,6 +62,15 @@
 - [x] Bind all operations strictly to `req.user.id` and ignore any client-supplied `userId`
 - [x] Sort readings by `date` descending and slot order; support optional `?date=YYYY-MM-DD` filter
 - [x] Add and pass 17 Jest + Supertest readings tests (33/33 total passing)
+
+## Module 5 Checklist
+
+- [x] Extend reusable integer-based date utilities (`parseDateParts`, `formatDateParts`, `isLeapYear`, `getDaysInMonth`, `getDailyDateRange`, `getMonthToDateRange`, `getPreviousMonthRange`)
+- [x] Protect `/api/reports/*` routes with `authenticate` middleware and validate `?date=YYYY-MM-DD` (defaulting to today in `APP_TIMEZONE`)
+- [x] Implement `GET /api/reports/daily`, `GET /api/reports/month-to-date`, and `GET /api/reports/monthly` using Prisma `aggregate` + `findMany`
+- [x] Round average to 1 decimal place; return `count: 0`, `null` stats, `readings: []` when empty (never `NaN`)
+- [x] Order daily readings by time slot; order MTD/monthly readings by date descending and slot order
+- [x] Add and pass 12 report & date-range tests covering sample calculations, Jan→Dec rollover, leap/non-leap February, empty states, and validation (45/45 total passing)
 
 ## Notes / Known Local Environment Issues
 

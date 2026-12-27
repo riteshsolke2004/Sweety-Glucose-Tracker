@@ -3,6 +3,48 @@ import { env } from '../config/env.js';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
+ * Parses a validated YYYY-MM-DD string into integer { year, month, day } parts
+ * without creating local-timezone Date objects.
+ */
+export const parseDateParts = (dateStr) => {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return { year, month, day };
+};
+
+/**
+ * Formats integer { year, month, day } parts into YYYY-MM-DD.
+ */
+export const formatDateParts = (year, month, day) =>
+  `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+/**
+ * Returns true if the given Gregorian year is a leap year.
+ */
+export const isLeapYear = (year) =>
+  (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+/**
+ * Returns the number of calendar days in a 1-indexed month (1 = Jan, 12 = Dec).
+ */
+export const getDaysInMonth = (year, month) => {
+  const daysByMonth = [
+    31,
+    isLeapYear(year) ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
+  return daysByMonth[month - 1];
+};
+
+/**
  * Validates that a string is strictly in YYYY-MM-DD format and represents
  * a real calendar date (e.g. rejects 2026-02-30 and 2025-02-29).
  */
@@ -11,7 +53,11 @@ export const isValidCalendarDate = (dateStr) => {
     return false;
   }
 
-  const [year, month, day] = dateStr.split('-').map(Number);
+  const { year, month, day } = parseDateParts(dateStr);
+  if (month < 1 || month > 12) {
+    return false;
+  }
+
   const parsed = new Date(Date.UTC(year, month - 1, day));
 
   return (
@@ -54,4 +100,39 @@ export const formatDbDate = (date) => {
     return date.slice(0, 10);
   }
   return date.toISOString().slice(0, 10);
+};
+
+/**
+ * Returns inclusive date bounds for the daily report of the selected date.
+ */
+export const getDailyDateRange = (dateStr) => ({
+  startDate: dateStr,
+  endDate: dateStr,
+});
+
+/**
+ * Returns inclusive date bounds from the 1st of the selected month through the selected date.
+ */
+export const getMonthToDateRange = (dateStr) => {
+  const { year, month } = parseDateParts(dateStr);
+  return {
+    startDate: formatDateParts(year, month, 1),
+    endDate: dateStr,
+  };
+};
+
+/**
+ * Returns inclusive date bounds for the entire previous calendar month relative to dateStr.
+ * Handles January -> December year rollover and February leap/non-leap lengths.
+ */
+export const getPreviousMonthRange = (dateStr) => {
+  const { year, month } = parseDateParts(dateStr);
+  const prevYear = month === 1 ? year - 1 : year;
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const lastDay = getDaysInMonth(prevYear, prevMonth);
+
+  return {
+    startDate: formatDateParts(prevYear, prevMonth, 1),
+    endDate: formatDateParts(prevYear, prevMonth, lastDay),
+  };
 };
