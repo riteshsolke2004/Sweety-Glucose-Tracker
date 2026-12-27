@@ -48,4 +48,8 @@ export const env = {
   cookieSameSite,
   cookieSecure,
   bcryptSaltRounds: parsePositiveInt(process.env.BCRYPT_SALT_ROUNDS, 10),
+  groqApiKey: process.env.GROQ_API_KEY || '',
+  groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+  groqApiUrl:
+    process.env.GROQ_API_URL || 'https://api.groq.com/openai/v1/chat/completions',
 };

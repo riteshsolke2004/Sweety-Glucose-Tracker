@@ -65,13 +65,13 @@ function Modal({
         ref={dialogRef}
         tabIndex={-1}
         className={cn(
-          'relative z-10 w-full rounded-2xl bg-surface border border-line outline-none overflow-hidden',
+          'relative z-10 w-full max-h-[calc(100vh-2rem)] flex flex-col rounded-2xl bg-surface border border-line outline-none overflow-hidden',
           SIZE_CLASSES[size] || SIZE_CLASSES.md
         )}
         style={{ boxShadow: 'var(--shadow-modal)' }}
       >
         {(title || onClose) && (
-          <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-line">
+          <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-line shrink-0">
             <div className="min-w-0">
               {title && (
                 <h2
@@ -99,10 +99,10 @@ function Modal({
           </div>
         )}
 
-        <div className="px-5 sm:px-6 py-5">{children}</div>
+        <div className="px-5 sm:px-6 py-5 overflow-y-auto">{children}</div>
 
         {footer && (
-          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 px-5 sm:px-6 py-4 border-t border-line bg-app-bg/50">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 px-5 sm:px-6 py-4 border-t border-line bg-app-bg/50 shrink-0">
             {footer}
           </div>
         )}

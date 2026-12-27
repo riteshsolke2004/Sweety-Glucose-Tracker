@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Navbar } from '../components/index.js';
+import { AssistantWidget, Navbar } from '../components/index.js';
 import { useAuth } from '../hooks/useAuth.js';
 
 function DashboardLayout({
@@ -24,7 +24,7 @@ function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-app-bg flex flex-col">
+    <div className="min-h-screen bg-app-bg flex flex-col overflow-x-hidden">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-brand focus:text-white focus:text-sm focus:font-medium"
@@ -40,7 +40,7 @@ function DashboardLayout({
 
       <main
         id="main-content"
-        className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"
+        className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-24"
       >
         {(title || subtitle || actions) && (
           <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -64,6 +64,8 @@ function DashboardLayout({
 
         <div className="space-y-6">{children}</div>
       </main>
+
+      <AssistantWidget />
     </div>
   );
 }

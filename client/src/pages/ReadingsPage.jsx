@@ -452,7 +452,7 @@ function ReadingsPage() {
                 reading{totalReadings === 1 ? '' : 's'}
               </p>
 
-              <div className="flex items-center justify-center sm:justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -463,7 +463,7 @@ function ReadingsPage() {
                   Previous
                 </Button>
 
-                <span className="px-3 text-xs sm:text-sm font-medium text-ink tabular-nums whitespace-nowrap">
+                <span className="px-2 sm:px-3 text-xs sm:text-sm font-medium text-ink tabular-nums whitespace-nowrap">
                   Page {pagination.currentPage} of {Math.max(1, totalPages)}
                 </span>
 

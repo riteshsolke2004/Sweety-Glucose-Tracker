@@ -283,7 +283,7 @@ function DashboardPage() {
                   aria-selected={isActive}
                   onClick={() => setReportType(tab.id)}
                   className={cn(
-                    'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap',
+                    'flex-1 sm:flex-none px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap',
                     isActive
                       ? 'bg-surface text-brand-dark shadow-xs border border-line'
                       : 'text-muted hover:text-ink border border-transparent'

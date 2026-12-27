@@ -17,7 +17,9 @@
 | **Module 11** | Reading History & Pagination | Completed | Server-side SQL pagination (`page`, `limit`, max `100`, stable enum sorting), paginated Logbook UI with auto step-back on last-item delete, 42/42 DB tests passing, Vite build passed |
 | **Module 12** | Glucose Trend Visualization (Recharts) | Completed | Dedicated `GET /api/reports/trends` endpoint (`groupBy` daily averages, `null` gaps), theme-aware Recharts `GlucoseTrendChart`, integrated into Dashboard, **45/45** DB tests passing, Vite build passed |
 | **Module 13 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
-| **Module 14** | Docker Configuration | In Progress | Dockerfiles, `nginx.conf`, `.dockerignore`, `docker-compose.yml`, `.env.docker.example`, and `seed.js` validated (`docker compose config` exit 0, 45/45 DB tests); awaiting Docker Desktop engine start to verify `docker compose up --build` |
+| **Module 14** | Docker Configuration | In Progress | Dockerfiles, `nginx.conf`, `.dockerignore`, `docker-compose.yml`, `.env.docker.example`, and `seed.js` validated (`docker compose config` exit 0, 51/51 DB tests); awaiting Docker Desktop engine start to verify `docker compose up --build` |
+| **Bonus: AI Assistant** | Groq AI Health Assistant | Completed | Authenticated `/api/assistant/{status,chat}` with medical-safety prompt, opt-in anonymous 7-day summary, floating Light/Dark `AssistantWidget`, key stored strictly in gitignored `server/.env`, **52/52** DB tests passing |
+| **Module 15** | Final UI Polish & Quality Assurance | Completed | Scrubbed leaked key from `.env.docker.example`, removed dead `healthService.js`, polished 390px mobile layout/tabs/modals/chart margins/Esc menu close, **52/52** DB tests passing, Vite build & Compose config verified |
 
 ## Module 1 Checklist
 
@@ -160,6 +162,23 @@
 - [x] Add idempotent `server/prisma/seed.js` + `npm run seed` / `npm run prisma:seed` command (separate from startup)
 - [x] Validate `docker compose --env-file .env.docker.example config --quiet` (exit code `0`) and backend tests (**45/45 passing**)
 - [ ] Start Docker Desktop and verify `docker compose up --build`
+
+## Module 15 Checklist
+
+- [x] Security audit: scrubbed accidental Groq API key from `.env.docker.example` and verified zero leaks via `git grep`
+- [x] Removed unused legacy `client/src/services/healthService.js`
+- [x] Checked logs and browser storage (`localStorage` used strictly for `'sweety-theme'`, zero auth tokens)
+- [x] Mobile `390px` & responsive polish: `DashboardLayout` overflow & bottom clearance, compact Dashboard segmented tabs, `GlucoseTrendChart` Y-axis margin, scrollable `Modal` on short viewports, wrap-safe pagination controls, `Escape` closing for mobile `Navbar` menu
+- [x] Re-ran full PostgreSQL integration test suite (**52/52 passed**), production Vite build (**passed**), and `docker compose config` (**exit 0**)
+
+## Bonus: Groq AI Health Assistant Checklist
+
+- [x] Store `GROQ_API_KEY` strictly in gitignored `server/.env` (placeholders only in `.env.example`, `.env.docker.example`, and `docker-compose.yml`)
+- [x] Build Zod-validated `/api/assistant/status` and `/api/assistant/chat` endpoints protected by `authenticate`
+- [x] Add strict medical-safety system prompt (no diagnosis/prescriptions; advises urgent care for severe symptoms)
+- [x] Add opt-in anonymous 7-day numeric summary context (no email, name, or user ID sent to Groq)
+- [x] Build floating, responsive, Light/Dark theme-aware `AssistantWidget` (starter chips, safe bullet rendering, Esc close, Enter submit, char counter, error handling)
+- [x] Add 6 assistant integration tests (**51/51 total passing on `sweety_test_db`**)
 
 ## Notes / Known Local Environment Issues
 
