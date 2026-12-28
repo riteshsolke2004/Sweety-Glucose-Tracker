@@ -52,4 +52,9 @@ export const env = {
   groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
   groqApiUrl:
     process.env.GROQ_API_URL || 'https://api.groq.com/openai/v1/chat/completions',
+  redisEnabled: parseBoolean(process.env.REDIS_ENABLED, true),
+  redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
+  reportCacheTtlSeconds: parsePositiveInt(process.env.REPORT_CACHE_TTL_SECONDS, 300),
+  bullmqEnabled: parseBoolean(process.env.BULLMQ_ENABLED, nodeEnv !== 'test'),
+  reminderCron: process.env.REMINDER_CRON || '0 20 * * *',
 };

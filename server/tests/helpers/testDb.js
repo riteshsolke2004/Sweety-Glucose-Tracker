@@ -1,4 +1,5 @@
 import prisma, { disconnectDatabase } from '../../src/config/prisma.js';
+import { closeRedisConnection } from '../../src/config/redis.js';
 
 export const assertTestDatabase = async () => {
   const [row] = await prisma.$queryRaw`SELECT current_database() AS db_name`;
@@ -16,12 +17,12 @@ export const assertTestDatabase = async () => {
 export const resetDatabase = async () => {
   await assertTestDatabase();
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "readings", "users" RESTART IDENTITY CASCADE;'
+    'TRUNCATE TABLE "doctor_patients", "readings", "users" RESTART IDENTITY CASCADE;'
   );
 };
 
 export const closeDatabase = async () => {
-  await disconnectDatabase();
+  await Promise.allSettled([closeRedisConnection(), disconnectDatabase()]);
 };
 
 export { prisma };

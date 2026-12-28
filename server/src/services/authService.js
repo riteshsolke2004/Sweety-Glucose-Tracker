@@ -10,11 +10,12 @@ const sanitizeUser = (user) => ({
   id: user.id,
   name: user.name,
   email: user.email,
+  role: user.role,
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
 });
 
-export const registerUser = async ({ name, email, password }) => {
+export const registerUser = async ({ name, email, password, role = 'PATIENT' }) => {
   const existingUser = await prisma.user.findUnique({
     where: { email },
     select: { id: true },
@@ -33,6 +34,7 @@ export const registerUser = async ({ name, email, password }) => {
         name,
         email,
         passwordHash,
+        role,
       },
       select: PUBLIC_USER_SELECT,
     });

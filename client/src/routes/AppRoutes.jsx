@@ -5,6 +5,7 @@ import LoginPage from '../pages/LoginPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
 import ReadingsPage from '../pages/ReadingsPage.jsx';
+import DoctorDashboardPage from '../pages/DoctorDashboardPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
 function AppRoutes() {
@@ -31,7 +32,7 @@ function AppRoutes() {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={['PATIENT']}>
             <DashboardPage />
           </ProtectedRoute>
         }
@@ -39,8 +40,16 @@ function AppRoutes() {
       <Route
         path="/readings"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={['PATIENT']}>
             <ReadingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/doctor"
+        element={
+          <ProtectedRoute allowedRoles={['DOCTOR']}>
+            <DoctorDashboardPage />
           </ProtectedRoute>
         }
       />

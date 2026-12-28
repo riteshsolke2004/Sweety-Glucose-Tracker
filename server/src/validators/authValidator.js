@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BCRYPT_MAX_PASSWORD_BYTES } from '../utils/constants.js';
+import { BCRYPT_MAX_PASSWORD_BYTES, USER_ROLES } from '../utils/constants.js';
 
 const withinBcryptByteLimit = (value) =>
   Buffer.byteLength(value, 'utf8') <= BCRYPT_MAX_PASSWORD_BYTES;
@@ -25,6 +25,12 @@ export const registerSchema = z.object({
     .refine(withinBcryptByteLimit, {
       error: `Password must not exceed ${BCRYPT_MAX_PASSWORD_BYTES} bytes.`,
     }),
+  role: z
+    .enum(USER_ROLES, {
+      error: `Role must be one of: ${USER_ROLES.join(', ')}.`,
+    })
+    .optional()
+    .transform((value) => value ?? 'PATIENT'),
 });
 
 export const loginSchema = z.object({

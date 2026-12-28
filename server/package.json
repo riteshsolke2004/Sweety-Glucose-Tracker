@@ -15,6 +15,7 @@
     "prisma:studio": "prisma studio",
     "prisma:seed": "node prisma/seed.js",
     "seed": "node prisma/seed.js",
+    "jobs:reminders": "node src/utils/runReminderJob.js",
     "db:check": "node src/utils/checkDb.js",
     "test:setup": "node src/utils/setupTestDb.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
@@ -23,10 +24,12 @@
   "dependencies": {
     "@prisma/client": "^6.6.0",
     "bcrypt": "^6.0.0",
+    "bullmq": "^6.9.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^4.21.2",
+    "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.3",
     "zod": "^4.6.7"
   },

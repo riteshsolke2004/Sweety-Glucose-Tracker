@@ -7,6 +7,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  PATIENT
+  DOCTOR
+}
+
 enum TimeSlot {
   MORNING_FASTING
   AFTER_BREAKFAST
@@ -15,15 +20,32 @@ enum TimeSlot {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  name         String    @db.VarChar(100)
-  email        String    @unique @db.VarChar(255)
-  passwordHash String    @map("password_hash")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  readings     Reading[]
+  id                 String          @id @default(uuid()) @db.Uuid
+  name               String          @db.VarChar(100)
+  email              String          @unique @db.VarChar(255)
+  passwordHash       String          @map("password_hash")
+  role               UserRole        @default(PATIENT)
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+  readings           Reading[]
+  doctorAssignments  DoctorPatient[] @relation("DoctorAssignments")
+  patientAssignments DoctorPatient[] @relation("PatientAssignments")
 
   @@map("users")
+}
+
+model DoctorPatient {
+  id        String   @id @default(uuid()) @db.Uuid
+  doctorId  String   @map("doctor_id") @db.Uuid
+  patientId String   @map("patient_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  doctor    User     @relation("DoctorAssignments", fields: [doctorId], references: [id], onDelete: Cascade)
+  patient   User     @relation("PatientAssignments", fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, patientId], map: "doctor_patients_doctor_patient_key")
+  @@index([doctorId], map: "doctor_patients_doctor_idx")
+  @@index([patientId], map: "doctor_patients_patient_idx")
+  @@map("doctor_patients")
 }
 
 model Reading {

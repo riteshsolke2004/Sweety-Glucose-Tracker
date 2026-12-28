@@ -65,7 +65,7 @@ function DashboardLayout({
         <div className="space-y-6">{children}</div>
       </main>
 
-      <AssistantWidget />
+      {user?.role !== 'DOCTOR' && <AssistantWidget />}
     </div>
   );
 }

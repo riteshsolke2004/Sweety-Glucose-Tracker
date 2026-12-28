@@ -1,5 +1,6 @@
 import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { invalidateUserReportCache } from '../utils/cache.js';
 import {
   DEFAULT_PAGE,
   DEFAULT_PAGE_LIMIT,
@@ -96,6 +97,7 @@ export const createReading = async (userId, { date, slot, value }) => {
       });
     });
 
+    await invalidateUserReportCache(userId);
     return formatReading(created);
   } catch (error) {
     if (error.code === 'P2002') {
@@ -206,6 +208,7 @@ export const updateReading = async (
       });
     });
 
+    await invalidateUserReportCache(userId);
     return formatReading(updated);
   } catch (error) {
     if (error.code === 'P2002') {
@@ -226,4 +229,6 @@ export const deleteReading = async (userId, readingId) => {
   if (deleted.count === 0) {
     throw new AppError(404, 'Reading not found.');
   }
+
+  await invalidateUserReportCache(userId);
 };

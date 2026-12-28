@@ -19,8 +19,6 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectPath = location.state?.from?.pathname || '/dashboard';
-
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormValues((prev) => ({ ...prev, [name]: value }));
@@ -50,8 +48,15 @@ function LoginPage() {
         email: formValues.email.trim(),
         password: formValues.password,
       });
-      toast.success(`Welcome back, ${user?.name || 'patient'}!`);
-      navigate(redirectPath, { replace: true });
+      toast.success(`Welcome back, ${user?.name || 'there'}!`);
+      const fromPath = location.state?.from?.pathname;
+      const targetPath =
+        user?.role === 'DOCTOR'
+          ? '/doctor'
+          : fromPath && fromPath !== '/doctor'
+            ? fromPath
+            : '/dashboard';
+      navigate(targetPath, { replace: true });
     } catch (error) {
       const { message, fieldErrors: apiFieldErrors } = extractApiErrors(
         error,

@@ -20,6 +20,9 @@ process.env.JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
 process.env.JWT_COOKIE_NAME = process.env.JWT_COOKIE_NAME || 'sweety_token';
 process.env.COOKIE_SAME_SITE = process.env.COOKIE_SAME_SITE || 'lax';
 process.env.BCRYPT_SALT_ROUNDS = process.env.BCRYPT_SALT_ROUNDS || '4';
+process.env.REDIS_ENABLED = process.env.REDIS_ENABLED || 'true';
+process.env.REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
+process.env.BULLMQ_ENABLED = 'false';
 
 const testDbUrl = process.env.TEST_DATABASE_URL || '';
 if (!testDbUrl) {

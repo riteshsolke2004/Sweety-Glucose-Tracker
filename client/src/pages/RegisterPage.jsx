@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import AuthLayout from '../layouts/AuthLayout.jsx';
-import { Button, ErrorMessage, Input } from '../components/index.js';
+import { Button, ErrorMessage, Input, Select } from '../components/index.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { extractApiErrors } from '../utils/errorUtils.js';
 import { validateRegisterForm } from '../utils/validators.js';
@@ -15,6 +15,7 @@ function RegisterPage() {
   const [formValues, setFormValues] = useState({
     name: '',
     email: '',
+    role: 'PATIENT',
     password: '',
     confirmPassword: '',
   });
@@ -53,9 +54,10 @@ function RegisterPage() {
         name: formValues.name.trim(),
         email: formValues.email.trim(),
         password: formValues.password,
+        role: formValues.role,
       });
-      toast.success(`Account created! Welcome, ${user?.name || 'patient'}.`);
-      navigate('/dashboard', { replace: true });
+      toast.success(`Account created! Welcome, ${user?.name || 'there'}.`);
+      navigate(user?.role === 'DOCTOR' ? '/doctor' : '/dashboard', { replace: true });
     } catch (error) {
       const { message, fieldErrors: apiFieldErrors } = extractApiErrors(
         error,
@@ -114,6 +116,19 @@ function RegisterPage() {
             leftIcon={<Mail className="w-4 h-4" />}
             disabled={isSubmitting}
             required
+          />
+
+          <Select
+            label="Account type"
+            name="role"
+            value={formValues.role}
+            options={[
+              { value: 'PATIENT', label: 'Patient (track my readings)' },
+              { value: 'DOCTOR', label: 'Doctor (view assigned patients)' },
+            ]}
+            placeholder=""
+            onChange={handleChange}
+            disabled={isSubmitting}
           />
 
           <Input

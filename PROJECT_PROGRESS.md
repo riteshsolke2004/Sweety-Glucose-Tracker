@@ -19,7 +19,8 @@
 | **Module 13 (Optional)** | Frontend Testing | Pending | Vitest + React Testing Library |
 | **Module 14** | Docker Configuration | In Progress | Dockerfiles, `nginx.conf`, `.dockerignore`, `docker-compose.yml`, `.env.docker.example`, and `seed.js` validated (`docker compose config` exit 0, 51/51 DB tests); awaiting Docker Desktop engine start to verify `docker compose up --build` |
 | **Bonus: AI Assistant** | Groq AI Health Assistant | Completed | Authenticated `/api/assistant/{status,chat}` with medical-safety prompt, opt-in anonymous 7-day summary, floating Light/Dark `AssistantWidget`, key stored strictly in gitignored `server/.env`, **52/52** DB tests passing |
-| **Module 15** | Final UI Polish & Quality Assurance | Completed | Scrubbed leaked key from `.env.docker.example`, removed dead `healthService.js`, polished 390px mobile layout/tabs/modals/chart margins/Esc menu close, **52/52** DB tests passing, Vite build & Compose config verified |
+| **Module 15** | Final UI Polish & Quality Assurance | Completed | Scrubbed leaked key from `.env.docker.example`, removed dead `healthService.js`, polished 390px mobile layout/tabs/modals/chart margins/Esc menu close, **56/56** DB tests passing, Vite build & Compose config verified |
+| **Bonus: Redis + BullMQ + Doctor Role** | Report Caching, Daily Reminders & Doctor Portal | Completed | Redis read-through cache + `SCAN` invalidation on reading changes, BullMQ scheduled daily reminder job (`< 4` readings), `UserRole` + `DoctorPatient` migration applied to `sweety_db` & `sweety_test_db`, `/api/doctor/*` RBAC APIs, `/doctor` UI portal, **56/56** live PostgreSQL + Redis tests passing |
 
 ## Module 1 Checklist
 
@@ -179,6 +180,18 @@
 - [x] Add opt-in anonymous 7-day numeric summary context (no email, name, or user ID sent to Groq)
 - [x] Build floating, responsive, Light/Dark theme-aware `AssistantWidget` (starter chips, safe bullet rendering, Esc close, Enter submit, char counter, error handling)
 - [x] Add 6 assistant integration tests (**51/51 total passing on `sweety_test_db`**)
+
+## Bonus: Redis Caching, BullMQ Reminders & Doctor Role Checklist
+
+- [x] Install `ioredis` and `bullmq` in `server/`
+- [x] Implement resilient Redis client (`server/src/config/redis.js`), read-through JSON cache, and `SCAN`-based per-user invalidation (`server/src/utils/cache.js`)
+- [x] Cache all report and trend endpoints (`reportService.js`) and invalidate on create/update/delete (`readingService.js`)
+- [x] Implement BullMQ scheduled daily reminder job (`server/src/jobs/reminderJob.js`) and CLI runner (`npm run jobs:reminders`)
+- [x] Add `UserRole` (`PATIENT`, `DOCTOR`) and `DoctorPatient` model + migration `20261227010000_add_doctor_role` applied to both `sweety_db` and `sweety_test_db`
+- [x] Add `requireRole` middleware, `/api/doctor/*` RBAC APIs (assign/list/unassign + read-only reports & trends), and demo doctor in `seed.js`
+- [x] Add `DoctorDashboardPage` (`/doctor`), role selector on `RegisterPage`, Doctor nav link, and role-aware login redirects
+- [x] Add `redis:7-alpine` service to `docker-compose.yml` and Redis/BullMQ env docs
+- [x] Verify **56/56** integration tests passing against live PostgreSQL + Redis, live `jobs:reminders` run, Vite build, and Compose config
 
 ## Notes / Known Local Environment Issues
 

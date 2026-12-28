@@ -1,5 +1,11 @@
 import app from './app.js';
 import { env } from './config/env.js';
+import { disconnectDatabase } from './config/prisma.js';
+import { closeRedisConnection } from './config/redis.js';
+import {
+  startReminderScheduler,
+  stopReminderScheduler,
+} from './jobs/reminderJob.js';
 
 if (!env.jwtSecret) {
   console.warn(
@@ -7,12 +13,29 @@ if (!env.jwtSecret) {
   );
 }
 
-const server = app.listen(env.port, () => {
+const server = app.listen(env.port, async () => {
   console.log(
     `Sweety API server running in ${env.nodeEnv} mode on http://localhost:${env.port}`
   );
   console.log(`Health check: http://localhost:${env.port}/api/health`);
+
+  await startReminderScheduler();
 });
+
+const shutdown = async (signal) => {
+  console.log(`\n${signal} received. Shutting down gracefully...`);
+  server.close(async () => {
+    await Promise.allSettled([
+      stopReminderScheduler(),
+      closeRedisConnection(),
+      disconnectDatabase(),
+    ]);
+    process.exit(0);
+  });
+};
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {

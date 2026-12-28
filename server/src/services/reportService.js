@@ -1,4 +1,9 @@
 import prisma from '../config/prisma.js';
+import {
+  buildReportCacheKey,
+  getCachedJson,
+  setCachedJson,
+} from '../utils/cache.js';
 import { SLOT_LABELS, SLOT_ORDER } from '../utils/constants.js';
 import {
   formatDbDate,
@@ -107,18 +112,42 @@ const buildReportForRange = async (
 };
 
 export const generateDailyReport = async (userId, dateStr) => {
+  const cacheKey = buildReportCacheKey(userId, 'daily', dateStr);
+  const cached = await getCachedJson(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const range = getDailyDateRange(dateStr);
-  return buildReportForRange(userId, range, { sortDailyBySlot: true });
+  const report = await buildReportForRange(userId, range, { sortDailyBySlot: true });
+  await setCachedJson(cacheKey, report);
+  return report;
 };
 
 export const generateMonthToDateReport = async (userId, dateStr) => {
+  const cacheKey = buildReportCacheKey(userId, 'month-to-date', dateStr);
+  const cached = await getCachedJson(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const range = getMonthToDateRange(dateStr);
-  return buildReportForRange(userId, range);
+  const report = await buildReportForRange(userId, range);
+  await setCachedJson(cacheKey, report);
+  return report;
 };
 
 export const generateMonthlyReport = async (userId, dateStr) => {
+  const cacheKey = buildReportCacheKey(userId, 'monthly', dateStr);
+  const cached = await getCachedJson(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const range = getPreviousMonthRange(dateStr);
-  return buildReportForRange(userId, range);
+  const report = await buildReportForRange(userId, range);
+  await setCachedJson(cacheKey, report);
+  return report;
 };
 
 const getTrendRange = (type, dateStr) => {
@@ -134,6 +163,12 @@ const getTrendRange = (type, dateStr) => {
 };
 
 export const generateGlucoseTrends = async (userId, { type, date }) => {
+  const cacheKey = buildReportCacheKey(userId, 'trends', type, date);
+  const cached = await getCachedJson(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const { startDate, endDate } = getTrendRange(type, date);
 
   const grouped = await prisma.reading.groupBy({
@@ -187,7 +222,7 @@ export const generateGlucoseTrends = async (userId, { type, date }) => {
     };
   });
 
-  return {
+  const result = {
     type,
     startDate,
     endDate,
@@ -195,4 +230,7 @@ export const generateGlucoseTrends = async (userId, { type, date }) => {
     hasData: totalReadings > 0,
     points,
   };
+
+  await setCachedJson(cacheKey, result);
+  return result;
 };

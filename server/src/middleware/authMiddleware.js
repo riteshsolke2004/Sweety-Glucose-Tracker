@@ -35,3 +35,17 @@ export const authenticate = asyncHandler(async (req, res, next) => {
 
   next();
 });
+
+export const requireRole = (...allowedRoles) => (req, res, next) => {
+  if (!req.user) {
+    return next(new AppError(401, 'Authentication required. Please log in.'));
+  }
+
+  if (!allowedRoles.includes(req.user.role)) {
+    return next(
+      new AppError(403, 'You do not have permission to access this resource.')
+    );
+  }
+
+  return next();
+};
