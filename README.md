@@ -97,6 +97,16 @@ Open the [live application](https://sweety-glucose-tracker-two.vercel.app/) and 
 
 ## 📸 Application Showcase
 
+## 🎬 Project Demo Video
+
+Watch the complete walkthrough of **Sweety – Blood Glucose Tracker**, showcasing its patient dashboard, glucose tracking, interactive reports, AI health assistant, and doctor portal.
+
+https://github.com/user-attachments/assets/41539c01-0ce8-4eef-9f5f-709837aeec5b
+
+### 🚀 Experience It Yourself
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Application-7C3AED?style=for-the-badge&logo=vercel)](https://sweety-glucose-tracker-two.vercel.app/)
+
 Explore the interface through the screenshots below.
 
 ### 01. Landing Page
