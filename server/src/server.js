@@ -13,11 +13,11 @@ if (!env.jwtSecret) {
   );
 }
 
-const server = app.listen(env.port, async () => {
+const server = app.listen(env.port, '0.0.0.0', async () => {
   console.log(
-    `Sweety API server running in ${env.nodeEnv} mode on http://localhost:${env.port}`
+    `Sweety API server running in ${env.nodeEnv} mode on http://0.0.0.0:${env.port}`
   );
-  console.log(`Health check: http://localhost:${env.port}/api/health`);
+  console.log(`Health check: http://0.0.0.0:${env.port}/api/health`);
 
   await startReminderScheduler();
 });
