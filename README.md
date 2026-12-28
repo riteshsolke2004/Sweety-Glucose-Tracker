@@ -1,10 +1,47 @@
-# Sweety – Blood Glucose Tracker
+<div align="center">
 
-A full-stack healthcare web application where diabetes patients can register, log in, record and manage daily blood glucose readings, view daily/month-to-date/monthly reports and interactive trend charts, ask general health education questions via an AI assistant, and optionally share read-only reports with assigned doctors.
+<img src="https://img.shields.io/badge/SWEETY-Blood%20Glucose%20Tracker-7047EB?style=for-the-badge&logo=heart&logoColor=white" alt="Sweety" />
+
+# 💜 Sweety — Blood Glucose Tracker
+
+### Small steps. A clearer picture.
+
+**A full-stack glucose tracking platform connecting daily health records, meaningful analytics, AI-powered education and doctor collaboration.**
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Explore%20Sweety-7047EB?style=for-the-badge&logo=vercel)](https://sweety-glucose-tracker-two.vercel.app/)
+[![API](https://img.shields.io/badge/API-Health%20Check-009688?style=for-the-badge&logo=render)](https://sweety-glucose-tracker-1.onrender.com/api/health)
+[![GitHub](https://img.shields.io/badge/GitHub-Source%20Code-181717?style=for-the-badge&logo=github)](https://github.com/riteshsolke2004/Sweety-glucose--Tracker)
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Node](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white) ![Tests](https://img.shields.io/badge/Reported%20tests-56%20passed-2EA44F?logo=jest)
+
+[Features](#-key-features) · [Screenshots](#-application-showcase) · [Architecture](#-system-architecture) · [Installation](#-local-setup--installation) · [API](#-api-overview)
+
+<img src="docs/screenshots/01-landing.webp" alt="Sweety landing page" width="100%" />
+
+</div>
 
 ---
 
-## Live Demo
+## 🎯 Problem statement
+
+People managing diabetes often record glucose readings in notebooks, spreadsheets or disconnected applications. This makes it difficult to maintain consistent records, compare readings across meals, identify historical patterns and communicate progress to a care team.
+
+## 💡 Proposed solution
+
+Sweety brings these workflows into a single responsive application. Patients can record four daily meal-slot readings, review aggregated reports, maintain a searchable history and access general health education. Assigned doctors can review patient reports without modifying readings.
+
+| Challenge | Sweety's approach |
+|---|---|
+| Fragmented daily records | Structured meal-slot logbook with duplicate protection |
+| Difficult trend interpretation | Interactive charts and daily/monthly summaries |
+| Inconsistent tracking | Scheduled reminder job for incomplete daily logs |
+| Limited doctor visibility | Dedicated read-only doctor portal |
+| General glucose questions | Groq-powered educational assistant with optional numeric context |
+
+> [!NOTE]
+> Sweety is a tracking and educational application, not a diagnostic or treatment tool. The current doctor assignment flow is designed for demonstration; verified doctor identities and patient consent are future improvements.
+
+## 🌐 Live Demo
 
 | Service | URL |
 |---|---|
@@ -17,7 +54,21 @@ A full-stack healthcare web application where diabetes patients can register, lo
 
 ---
 
-## Key Features
+## 🔑 Demo login accounts
+
+Open the [live application](https://sweety-glucose-tracker-two.vercel.app/) and sign in using the supplied demonstration accounts.
+
+| Account | Email | Password |
+|---|---|---|
+| Ritesh | `riteshsolke12@gmail.com` | `Ritesh@123` |
+| Aarav | `aarav@gmail.com` | `Aarav@gmail.com` |
+
+> [!WARNING]
+> Publish these credentials only if these are disposable, intentionally public demo accounts containing synthetic data. Never reuse these passwords elsewhere or expose real patient records. Account availability has not been independently verified.
+
+---
+
+## 🚀 Key Features
 
 ### Core Features
 - **Landing Page:** Full-screen hero section with auto-sliding image carousel, features overview, Light/Dark theme toggle, and auth-aware navigation (**Login / Sign up** when logged out, **Go to Dashboard** when logged in).
@@ -43,7 +94,68 @@ A full-stack healthcare web application where diabetes patients can register, lo
 
 ---
 
-## Tech Stack
+## 📸 Application Showcase
+
+Explore the interface through the screenshots below.
+
+### 01. Landing Page
+
+Responsive hero carousel and dashboard navigation.
+
+<img src="docs/screenshots/01-landing.webp" alt="Landing Page" width="100%" />
+
+### 02. Features Overview
+
+Six core capabilities presented in an accessible card layout.
+
+<img src="docs/screenshots/02-features.webp" alt="Features Overview" width="100%" />
+
+### 03. Doctor Portal
+
+Assigned patient selection and read-only report summaries.
+
+<img src="docs/screenshots/03-doctor-portal.webp" alt="Doctor Portal" width="100%" />
+
+### 04. Doctor Report & Trends
+
+Daily statistics, trend visualization and meal-slot breakdown.
+
+<img src="docs/screenshots/04-doctor-report.webp" alt="Doctor Report & Trends" width="100%" />
+
+### 05. Account Registration
+
+Patient or doctor registration with password confirmation.
+
+<img src="docs/screenshots/05-registration.webp" alt="Account Registration" width="100%" />
+
+### 06. Patient Dashboard
+
+Glucose summaries, date filters, trends and reading management.
+
+<img src="docs/screenshots/06-patient-dashboard.webp" alt="Patient Dashboard" width="100%" />
+
+### 07. Glucose Logbook
+
+Historical readings with date filtering, editing and deletion.
+
+<img src="docs/screenshots/07-logbook.webp" alt="Glucose Logbook" width="100%" />
+
+### 08. Sweety AI Health Assistant
+
+Educational chat with optional seven-day summary context.
+
+<img src="docs/screenshots/08-ai-assistant.webp" alt="Sweety AI Health Assistant" width="100%" />
+
+---
+
+## 🛠️ Tech Stack
+
+<div align="center">
+
+![React](https://img.shields.io/badge/React-087EA4?style=for-the-badge&logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white) ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white) ![Express](https://img.shields.io/badge/Express-333333?style=for-the-badge&logo=express&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) ![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) ![Render](https://img.shields.io/badge/Render-555555?style=for-the-badge&logo=render&logoColor=white)
+
+</div>
+
 
 | Layer | Technologies |
 |---|---|
@@ -57,7 +169,38 @@ A full-stack healthcare web application where diabetes patients can register, lo
 
 ---
 
-## Project Structure
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    P[Patient] --> UI[React and Vite frontend]
+    D[Doctor] --> UI
+    UI -->|HTTPS / cookie authentication| API[Express REST API]
+    API --> MW[Authentication / RBAC / Zod validation]
+    MW --> S[Business services]
+    S --> ORM[Prisma ORM]
+    ORM --> DB[(PostgreSQL)]
+    S --> C[(Redis report cache)]
+    S --> AI[Groq AI API]
+    Q[BullMQ reminder worker] --> C
+    Q --> DB
+```
+
+**Request lifecycle:** The frontend sends authenticated requests to Express. Middleware checks identity, role and input before services access PostgreSQL through Prisma. Report requests may use Redis; reading mutations invalidate cached reports. BullMQ processes scheduled reminder jobs, while the AI service sends educational chat requests to Groq.
+
+## 🔐 Security and data integrity
+
+| Control | Implementation |
+|---|---|
+| Authentication | HTTP-only JWT cookies, bcrypt password hashing |
+| Authorization | Patient ownership checks and doctor role restrictions |
+| Validation | Frontend, Zod and database constraints |
+| Concurrent writes | Unique user/date/slot constraint and duplicate error handling |
+| Logout | In-memory token revocation (single-instance limitation) |
+| AI privacy | Optional seven-day numeric summary without name, email or ID |
+| Report accuracy | Missing readings remain gaps; empty statistics remain null |
+
+## 📂 Project Structure
 
 ```text
 Sweety-Glucose-Tracker/
@@ -105,7 +248,7 @@ Sweety-Glucose-Tracker/
 
 ---
 
-## Local Setup & Installation
+## ⚙️ Local Setup & Installation
 
 ### Prerequisites
 - **Node.js** `>= 20` (developed on `v22.22.2`)
@@ -166,8 +309,7 @@ This creates `users`, `readings`, `doctor_patients`, enums (`TimeSlot`, `UserRol
 Run the idempotent seed script to populate a demo patient (21 days of realistic readings, including 2 intentional gap days for chart visualization), plus a demo doctor already assigned to that patient:
 
 ```bash
-cd server
-npm run seed
+npm --prefix server run seed
 ```
 
 Default local demo accounts (override via `SEED_*` env vars before running):
@@ -188,7 +330,7 @@ npm run dev
 
 ---
 
-## Running Automated Tests
+## 🧪 Running Automated Tests
 
 Backend tests run **Jest + Supertest** against an isolated PostgreSQL test database (`sweety_test_db`). Safety guards in `tests/helpers/setupEnv.js` and `tests/helpers/testDb.js` refuse to run or truncate any database whose name does not contain `test`.
 
@@ -202,11 +344,11 @@ npm run test:setup
 npm test
 ```
 
-Latest verified run: **5 / 5 test suites, 56 / 56 tests passed** covering authentication & logout revocation, reading CRUD & business rules, PostgreSQL `CHECK` constraint (`23514`), concurrent duplicate submissions (`Promise.all`), pagination, reports & edge cases (Jan → Dec, leap Feb 29, rounding), trends API, Groq AI assistant (validation/privacy/error handling), Redis caching & invalidation, BullMQ reminder job processor, and Doctor role RBAC.
+Latest run reported in the original project documentation (not independently rerun): **5 / 5 test suites, 56 / 56 tests passed** covering authentication & logout revocation, reading CRUD & business rules, PostgreSQL `CHECK` constraint (`23514`), concurrent duplicate submissions (`Promise.all`), pagination, reports & edge cases (Jan → Dec, leap Feb 29, rounding), trends API, Groq AI assistant (validation/privacy/error handling), Redis caching & invalidation, BullMQ reminder job processor, and Doctor role RBAC.
 
 ---
 
-## Running with Docker Compose
+## 🐳 Running with Docker Compose
 
 ```bash
 cp .env.docker.example .env
@@ -221,7 +363,7 @@ Docker Compose starts **PostgreSQL 17**, **Redis 7**, **Express backend** (with 
 
 ---
 
-## API Overview
+## 📡 API Overview
 
 | Group | Endpoints |
 |---|---|
@@ -234,19 +376,7 @@ Docker Compose starts **PostgreSQL 17**, **Redis 7**, **Express backend** (with 
 
 ---
 
-## Screenshots & Demo Recording
-
-Add your screenshots or a 2–3 minute walkthrough video link in `docs/` and embed them here:
-
-- Landing Page (Hero Carousel, Features, Light & Dark themes)
-- Patient Overview Dashboard & Recharts Trend Chart
-- Paginated Logbook & Add/Edit Reading Modal
-- Doctor Portal (Assigned Patients & Read-only Reports)
-- Sweety AI Health Assistant
-
----
-
-## Notes: Assumptions & Future Improvements
+## 🔮 Notes: Assumptions & Future Improvements
 
 ### Assumptions
 - **Glucose units:** All readings are recorded and reported in **mg/dl** as whole integers (`40–600`).
@@ -263,3 +393,21 @@ Add your screenshots or a 2–3 minute walkthrough video link in `docs/` and emb
 - **Real notification delivery:** Extend the BullMQ reminder worker to send email/push notifications (e.g., Resend/FCM) instead of structured log output.
 - **CSV / PDF report export:** Allow patients and doctors to download clean printable monthly reports for clinic visits.
 - **Rate limiting & bundle splitting:** Add `express-rate-limit` on `/api/auth/*` and `/api/assistant/chat`, plus route-level `React.lazy()` code splitting to shrink the main Vite bundle below 500 kB.
+
+---
+
+## 👨‍💻 Developer
+
+**Ritesh Solke** — Full-stack developer
+
+[![GitHub](https://img.shields.io/badge/GitHub-riteshsolke2004-181717?style=for-the-badge&logo=github)](https://github.com/riteshsolke2004)
+
+<div align="center">
+
+**Built to make everyday glucose tracking simpler.**
+
+If you find this project useful, consider giving the repository a ⭐.
+
+[Back to top](#-sweety--blood-glucose-tracker)
+
+</div>
