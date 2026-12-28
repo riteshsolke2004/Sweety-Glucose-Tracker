@@ -58,7 +58,6 @@ function Navbar({
   const displayName = user?.name || 'Patient';
   const initials = getInitials(displayName);
   const isDoctor = user?.role === 'DOCTOR';
-  const homePath = isDoctor ? '/doctor' : '/dashboard';
   const navItems = isDoctor ? [DOCTOR_NAV_ITEM] : BASE_NAV_ITEMS;
 
   const handleLogoutClick = () => {
@@ -71,7 +70,7 @@ function Navbar({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-6 lg:gap-8 min-w-0">
           <Link
-            to={homePath}
+            to="/"
             className="flex items-center gap-2.5 shrink-0 rounded-lg"
           >
             <span className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-xs">

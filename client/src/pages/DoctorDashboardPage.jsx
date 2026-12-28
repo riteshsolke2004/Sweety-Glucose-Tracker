@@ -666,6 +666,7 @@ function DoctorDashboardPage() {
             error={assignError}
             leftIcon={<Mail className="w-4 h-4" />}
             disabled={assigning}
+            autoFocus
             required
           />
         </form>

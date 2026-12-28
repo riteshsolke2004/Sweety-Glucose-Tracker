@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Activity } from 'lucide-react';
 import { ThemeToggle } from '../components/index.js';
 
@@ -104,7 +105,10 @@ function AuthLayout({ children }) {
             'linear-gradient(145deg, #7047EB 0%, #5735C9 58%, #3F249E 100%)',
         }}
       >
-        <div className="relative z-10 flex items-center gap-3">
+        <Link
+          to="/"
+          className="relative z-10 inline-flex items-center gap-3 w-fit rounded-xl hover:opacity-90 transition-opacity"
+        >
           <span className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
             <Activity className="w-5 h-5 text-white" aria-hidden="true" />
           </span>
@@ -112,7 +116,7 @@ function AuthLayout({ children }) {
             <p className="text-lg font-bold tracking-tight leading-none">Sweety</p>
             <p className="text-xs text-white/75 mt-1">Blood Glucose Tracker</p>
           </div>
-        </div>
+        </Link>
 
         <div className="relative z-10 my-auto py-10 space-y-8 max-w-lg mx-auto w-full">
           <AuthIllustration />
@@ -140,7 +144,10 @@ function AuthLayout({ children }) {
         </div>
 
         {/* Compact brand header on mobile/tablet */}
-        <div className="lg:hidden flex items-center gap-2.5 mb-8">
+        <Link
+          to="/"
+          className="lg:hidden flex items-center gap-2.5 mb-8 rounded-xl hover:opacity-90 transition-opacity"
+        >
           <span className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-xs">
             <Activity className="w-5 h-5" aria-hidden="true" />
           </span>
@@ -150,7 +157,7 @@ function AuthLayout({ children }) {
             </p>
             <p className="text-xs text-muted mt-0.5">Blood Glucose Tracker</p>
           </div>
-        </div>
+        </Link>
 
         <div className="w-full max-w-md">{children}</div>
       </main>
