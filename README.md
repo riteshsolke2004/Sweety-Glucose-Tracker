@@ -58,10 +58,11 @@ Sweety brings these workflows into a single responsive application. Patients can
 
 Open the [live application](https://sweety-glucose-tracker-two.vercel.app/) and sign in using the supplied demonstration accounts.
 
-| Account | Email | Password |
-|---|---|---|
-| Ritesh | `riteshsolke12@gmail.com` | `Ritesh@123` |
-| Aarav | `aarav@gmail.com` | `Aarav@gmail.com` |
+| Account | Role | Email | Password |
+|---|---|---|---|
+| Ritesh | Patient | `riteshsolke12@gmail.com` | `Ritesh@123` |
+| Aarav | Patient | `aarav@gmail.com` | `Aarav@gmail.com` |
+| Dr. ABC | Doctor | `abc@gmail.com` | `ABC@gmail.com` |
 
 > [!WARNING]
 > Publish these credentials only if these are disposable, intentionally public demo accounts containing synthetic data. Never reuse these passwords elsewhere or expose real patient records. Account availability has not been independently verified.
