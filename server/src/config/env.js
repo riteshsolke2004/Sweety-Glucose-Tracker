@@ -29,11 +29,18 @@ const parseBoolean = (value, fallback) => {
 };
 
 const nodeEnv = process.env.NODE_ENV || 'development';
+const hasRedisUrl = Boolean(process.env.REDIS_URL);
 const cookieSameSite = parseSameSite(process.env.COOKIE_SAME_SITE);
 const cookieSecure =
   cookieSameSite === 'none'
     ? true
     : parseBoolean(process.env.COOKIE_SECURE, nodeEnv === 'production');
+
+// In production, disable Redis automatically unless REDIS_URL is configured
+const redisEnabled =
+  nodeEnv === 'production'
+    ? parseBoolean(process.env.REDIS_ENABLED, hasRedisUrl) && hasRedisUrl
+    : parseBoolean(process.env.REDIS_ENABLED, true);
 
 export const env = {
   nodeEnv,
@@ -52,9 +59,10 @@ export const env = {
   groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
   groqApiUrl:
     process.env.GROQ_API_URL || 'https://api.groq.com/openai/v1/chat/completions',
-  redisEnabled: parseBoolean(process.env.REDIS_ENABLED, true),
+  redisEnabled,
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
   reportCacheTtlSeconds: parsePositiveInt(process.env.REPORT_CACHE_TTL_SECONDS, 300),
-  bullmqEnabled: parseBoolean(process.env.BULLMQ_ENABLED, nodeEnv !== 'test'),
+  bullmqEnabled:
+    redisEnabled && parseBoolean(process.env.BULLMQ_ENABLED, nodeEnv !== 'test'),
   reminderCron: process.env.REMINDER_CRON || '0 20 * * *',
 };

@@ -19,7 +19,13 @@ const logRedisErrorThrottled = (message) => {
 export const isRedisEnabled = () => {
   const flag = process.env.REDIS_ENABLED;
   if (flag !== undefined && flag !== '') {
-    return flag.toLowerCase() !== 'false';
+    if (flag.toLowerCase() === 'false') {
+      return false;
+    }
+    if (env.isProduction && !process.env.REDIS_URL) {
+      return false;
+    }
+    return true;
   }
   return env.redisEnabled;
 };
