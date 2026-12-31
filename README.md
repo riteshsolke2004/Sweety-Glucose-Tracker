@@ -3,7 +3,7 @@
 <img src="https://img.shields.io/badge/SWEETY-Blood%20Glucose%20Tracker-7047EB?style=for-the-badge&logo=heart&logoColor=white" alt="Sweety" />
 
 # 💜 Sweety — Blood Glucose Tracker
-
+ 
 ### Small steps. A clearer picture.
 
 **A full-stack glucose tracking platform connecting daily health records, meaningful analytics, AI-powered education and doctor collaboration.**
