@@ -42,7 +42,7 @@ Sweety brings these workflows into a single responsive application. Patients can
 > Sweety is a tracking and educational application, not a diagnostic or treatment tool. The current doctor assignment flow is designed for demonstration; verified doctor identities and patient consent are future improvements.
 
 ## 🌐 Live Demo
-
+ 
 | Service | URL |
 |---|---|
 | **Frontend (Vercel)** | [https://sweety-glucose-tracker-two.vercel.app/](https://sweety-glucose-tracker-two.vercel.app/) |
